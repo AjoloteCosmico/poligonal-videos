@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node / viewer
+node_modules/
+viewer/dist/
+
+# Datos y artefactos de render (pesados, no versionar)
+data/
+renders/
+out/
+frames/
+*.mp4
+*.mov
+*.webm
+*.png
+*.jpg
+*.glb
+!docs/**/*.png
+!docs/**/*.svg
+!viewer/**/poster.png
+
+# Entorno y editores
+.env
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
