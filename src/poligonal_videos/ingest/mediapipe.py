@@ -100,7 +100,7 @@ def _fps_from_timestamps(items: list[Any], default: float) -> float:
         if isinstance(item, dict) and item.get("timestamp_ms") is not None
     ]
     if len(stamps) >= 2:
-        deltas = [b - a for a, b in zip(stamps, stamps[1:]) if b > a]
+        deltas = [b - a for a, b in zip(stamps, stamps[1:], strict=False) if b > a]
         if deltas:
             median_ms = statistics.median(deltas)
             if median_ms > 0:

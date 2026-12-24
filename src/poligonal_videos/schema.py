@@ -261,7 +261,9 @@ class SkeletonClip:
                 for name in RIG_JOINTS:
                     value = raw_joints.get(name)
                     if not isinstance(value, (list, tuple)) or len(value) != 3:
-                        raise ValueError(f"{where}: articulacion {name!r} invalida (se esperaba [x,y,z])")
+                        raise ValueError(
+                            f"{where}: articulacion {name!r} invalida (se esperaba [x,y,z])"
+                        )
                     joints[name] = (float(value[0]), float(value[1]), float(value[2]))
                 frames.append(
                     SkeletonFrame(
