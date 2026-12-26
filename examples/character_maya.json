@@ -1,0 +1,79 @@
+{
+  "schema": "poligonal-videos/character@2",
+  "id": "jugador-quetzal",
+  "version": 1,
+  "name": "Jugador Quetzal (Tikal)",
+  "references": [],
+  "observed": {
+    "build": "esbelto, 1.72 m",
+    "hair": "negro, largo recogido con cinta",
+    "stance": "postura erguida, ágil"
+  },
+  "inferred": [
+    {
+      "trait": "skin_tone",
+      "value": "#b9834f",
+      "confidence": 0.5,
+      "note": "sin referencia fotográfica; valor de paleta por defecto"
+    },
+    {
+      "trait": "headdress_style",
+      "value": "tocado de plumas largas de quetzal",
+      "confidence": 0.7,
+      "note": "basado en fuentes históricas mayas"
+    }
+  ],
+  "decisions": {
+    "stylization": "low-poly 2004, rostro sugerido",
+    "team_color": "acentos en verde y jade para distinguir del rival mexica"
+  },
+  "doubts": [
+    "confirmar si el pectoral es de jade o de concha",
+    "verificar la longitud exacta del tocado para el presupuesto de triángulos"
+  ],
+  "appearance": {
+    "culture": "maya",
+    "proportions": {
+      "height": 1.02,
+      "head_scale": 1.0,
+      "torso_length": 0.98,
+      "limb_thickness": 0.95
+    },
+    "colors": {
+      "skin": "#b9834f",
+      "fabric": "#2f7a5b",
+      "feathers": "#1f6b4a",
+      "accent": "#e0a83a",
+      "yoke": "#4a3b2a"
+    },
+    "wardrobe": {
+      "maxtlatl": true,
+      "yoke": true,
+      "sandalias": true,
+      "pectoral": true,
+      "headpiece": true,
+      "armbands": false
+    },
+    "headdress": {
+      "feathers": 7,
+      "feather_color": "#1f6b4a",
+      "glyph": "quetzal"
+    },
+    "glyph": "quetzal"
+  },
+  "generation": {
+    "template": "player_base",
+    "generator_version": "0.1.0",
+    "params": {
+      "seed": 21
+    }
+  },
+  "assets": null,
+  "animations": ["idle", "walking", "hip_strike_low"],
+  "voice": "voz_jugador_quetzal",
+  "continuity": {
+    "team": "tikal",
+    "rival": "tenochtitlan",
+    "episodes": []
+  }
+}

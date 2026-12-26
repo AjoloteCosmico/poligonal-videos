@@ -7,7 +7,7 @@
 
 Pipeline para convertir datos de **landmarks de pose generados por MediaPipe Pose** en **videos low-poly estilizados del juego de pelota prehispanico** (*ullamaliztli* / *pok-ta-pok* / *tlachtli*).
 
-> **Estado: Fase 0 (andamiaje).** El contrato de datos, la ingesta, el retargeting y el visor 3D ya funcionan. El render headless a MP4 esta disenado y conectado al visor, pero se pule en la Fase 2.
+> **Estado: F0 (base técnica) verificada, F1 (estudio de personajes) en curso.** El contrato de datos, la ingesta, el retargeting, el visor 3D y el render headless a MP4 ya funcionan. El contrato `character@2` está implementado; la generación de personajes en Blender está por construirse. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ```mermaid
 flowchart LR
@@ -26,8 +26,8 @@ flowchart LR
 | `docs/ARCHITECTURE.md` | Arquitectura del pipeline, estetica y modulos. |
 | `docs/DATA_FORMAT.md` | Esquema canonico `pose-clip@1` y `skeleton-clip@1`, y como se mapea MediaPipe Pose. |
 | `docs/ROADMAP.md` | Hoja de ruta a corto/medio plazo. |
-| `docs/adr/` | Decisiones de arquitectura (pipeline, esquema de datos, licencia/arte). |
-| `src/poligonal_videos/` | Paquete Python: `ingest/` (MediaPipe), `skeleton.py` (rig de 15 articulaciones) y `cli.py`. |
+| `docs/adr/` | Decisiones de arquitectura (pipeline, esquema de datos, respeto cultural, estilo). |
+| `src/poligonal_videos/` | Paquete Python: `ingest/` (MediaPipe), `skeleton.py` (rig de 18 articulaciones), `character.py` (`character@2`) y `cli.py`. |
 | `viewer/` | Visor three.js: cancha en I low-poly, personaje hecho de primitivas, reproduccion de `skeleton-clip@1`. |
 | `examples/` | Fixtures: clip canonico, esqueleto y dos formatos de MediaPipe Pose. |
 | `tests/` | Pruebas de esquema, adaptador, retargeting y CLI. |
@@ -82,4 +82,4 @@ Los videos con poses de personas reales deben tratar la grabacion original como 
 
 ## Licencia
 
-Codigo: [MIT](LICENSE). El arte generado por el pipeline se puede publicar bajo CC BY 4.0 indicando autoria; ver `docs/adr/0003-licencia-y-arte-lowpoly.md`. Este proyecto es una interpretacion artistica, no una reconstruccion historica ni arqueologica.
+Codigo: [MIT](LICENSE). El arte generado por el pipeline se puede publicar bajo CC BY 4.0 indicando autoria; ver `docs/adr/0003-cultural-respect.md` y `docs/adr/0005-estilo-2004.md`. Este proyecto es una interpretacion artistica, no una reconstruccion historica ni arqueologica. La procedencia y licencia de dependencias y assets se registra en [docs/LICENCIAS.md](docs/LICENCIAS.md).

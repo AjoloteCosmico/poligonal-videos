@@ -39,12 +39,12 @@ Inventario de la máquina de render (levantado 2026-12-26):
 | Python | 3.12.5 |
 | FFmpeg | presente (gyan.dev essentials) |
 | Git LFS | 3.7.1 |
-| Blender | **no instalado** (bloquea F1) |
+| Blender | 5.3.1 (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`) |
 
 ## Bloqueos y decisiones pendientes
 
 - [x] Inventario de sistema operativo, GPU y VRAM de las computadoras de producción (ver arriba; VRAM de la RX 9060 por confirmar).
-- [ ] Instalar Blender (necesario para F1: generación, rig y exportación GLB).
+- [x] Instalar Blender (necesario para F1: generación, rig y exportación GLB). Instalado 5.3.1; `bpy` verificado en modo headless.
 - [x] Reconciliar `docs/fases/FN-*.md` con el roadmap vigente: la numeración de fases cambió (ver bitácora).
 - [ ] Elegir estrategia técnica de generación 3D asistida por IA y validar licencias antes de adoptarla.
 - [ ] Determinar si se usará TTS local, remoto o ambos; comparar calidad, costo y derechos de uso.
@@ -61,3 +61,4 @@ Inventario de la máquina de render (levantado 2026-12-26):
 | 2026-12-26 | ChatGPT | Reestructuración documental hacia estudio de personajes, Blender como autoría 3D, escenarios, motor narrativo y producción por comando. Sin cambios de código. |
 | 2026-12-26 | Copilot | Verificación de F0: 23/23 pruebas verdes y ruff limpio; corregido test de animación del demo y anotación de tipo en `render.py`. Inventario de hardware (RX 9060, sin Blender). Detectada discrepancia de numeración entre `docs/fases/` y el roadmap. |
 | 2026-12-26 | Copilot | Inicio de F1: reescrito `F1-personaje.md` al nuevo "Estudio de personajes" e implementado el contrato `character@2` (`src/poligonal_videos/character.py`) con ejemplo, 13 pruebas y validación. Reconciliada la numeración de `docs/fases/` con el roadmap (F2 escenarios, F3 animaciones, F4 narrativo, F5 audio/render, F6 episodio, F7 producción, F8 IA asistida; eliminados captura y editores como fases independientes). |
+| 2026-12-26 | Copilot | Blender 5.3.1 instalado y verificado en modo headless (`bpy` 5.3.1). Detectados 3 videos de referencia en `inputs/` (gitignored). Añadidos ejemplos `character_mexica.json` y `character_maya.json`. Correcciones F0.9/F0.10: README (18 articulaciones, enlace ADR), `docs/LICENCIAS.md` y referencia rota a `instructivo_diseno.md` en DATA_FORMAT. Documentado `character@2` implementado en DATA_FORMAT §8. |

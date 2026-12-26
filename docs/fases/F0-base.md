@@ -19,9 +19,9 @@ técnico. Que lo que existe funcione bien y produzca un video.
 - [ ] **F0.7** `.gitignore`: permitir `showcase/**` y `assets/**` (hoy excluye mp4, png, jpg,
   glb). Decidir Git LFS para archivos de más de 5 MB.
 - [ ] **F0.8** Visor: mostrar a todas las personas del clip; `ingest`/`pipeline` aceptan más de una.
-- [ ] **F0.9** Corregir documentos: README dice 15 articulaciones (son 18) y enlaza un ADR que
+- [x] **F0.9** Corregir documentos: README dice 15 articulaciones (son 18) y enlaza un ADR que
   no existe; el ancho del pasillo no coincide entre instructivo y `court.js`.
-- [ ] **F0.10** Crear `docs/LICENCIAS.md` (dependencias y assets).
+- [x] **F0.10** Crear `docs/LICENCIAS.md` (dependencias y assets).
 - [ ] **F0.11** Workflow de GitHub Pages con el visor y `showcase/index.html`.
 
 ## Terminada cuando

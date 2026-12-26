@@ -4,7 +4,7 @@
 > `character@1` y `scene@1`. Los dos primeros viven en `src/poligonal_videos/schema.py`;
 > los dos últimos son JSON puro (editables a mano y desde el editor web). La referencia de
 > diseño de alto nivel (paleta, presupuesto de polígonos, rig, geometría) está en
-> [`instructivo_diseno.md`](../instructivo_diseno.md).
+> [`IDENTIDAD_VISUAL.md`](IDENTIDAD_VISUAL.md) y [`ESQUEMAS_V2.md`](ESQUEMAS_V2.md).
 
 ## 1. Convenciones comunes
 
@@ -269,15 +269,34 @@ La validación programática está en `tests/test_schema.py` (para `pose-clip@1`
 
 ---
 
-## 8. Contratos para producción narrativa (planeados, no implementados)
+## 8. Contratos para producción narrativa
 
-Los contratos siguientes son objetivos de diseño. Su mención aquí no significa que ya existan JSON Schemas ni validadores en el código. Antes de implementarlos se deben crear ejemplos, esquemas, pruebas y migraciones.
+Los contratos siguientes son objetivos de diseño. `character@2` **ya está implementado** (ver
+abajo); el resto no tiene aún JSON Schemas ni validadores en el código. Antes de implementarlos se
+deben crear ejemplos, esquemas, pruebas y migraciones.
 
-### character@2 — identidad y especificación de personaje
+### character@2 — identidad y especificación de personaje (implementado)
 
 Evoluciona character@1 sin romper su lectura. Debe describir ID estable y versión; nombre visible independiente del ID; referencias de imágenes autorizadas y procedencia; rasgos observados, inferidos y nivel de confianza; decisiones artísticas; proporciones, silueta, rostro estilizado, cabello, vestuario, accesorios y materiales; parámetros/plantilla de generación y versión del generador Blender; rig, escala, activo GLB y archivo fuente .blend; animaciones compatibles, voz asociada y metadatos de continuidad.
 
 La especificación no almacena vértices ni código ejecutable. Un generador versionado convierte los parámetros y referencias en geometría. Las fotografías no determinan por sí solas las partes no visibles; las inferencias deben poder corregirse.
+
+**Implementación:** `src/poligonal_videos/character.py` (dataclasses `Character`, `Reference`,
+`InferredTrait`, `Appearance`, `Generation`, `Assets`, con `from_dict`/`to_dict` y validación).
+**Ejemplos válidos:** `examples/character_sample.json`, `examples/character_mexica.json`,
+`examples/character_maya.json`. **Pruebas:** `tests/test_character.py`.
+
+Campos principales de `appearance`:
+
+| Campo | Tipo | Valores válidos |
+| --- | --- | --- |
+| `culture` | string | `mexica`, `maya`, `totonaca` |
+| `colors.*` | string | hex `#rrggbb` |
+| `wardrobe.*` | bool | `maxtlatl`, `yoke`, `sandalias`, `pectoral`, `headpiece`, `armbands` |
+| `headdress.feathers` | int | `5..7` |
+| `headdress.glyph` / `glyph` | string | `ollin`, `calli`, `atl`, `coatl`, `quetzal`, `cuauhtli`, `ocelotl`, `xitlali`, `tonalli` |
+
+`references[].view` ∈ {`front`, `side`, `back`, `three_quarter`}; `inferred[].confidence` ∈ `[0,1]`.
 
 ### asset@1 — activo 3D o multimedia
 

@@ -1,0 +1,79 @@
+{
+  "schema": "poligonal-videos/character@2",
+  "id": "jugador-cuauhtli",
+  "version": 1,
+  "name": "Jugador Águila (Tenochtitlan)",
+  "references": [],
+  "observed": {
+    "build": "atlético, 1.68 m",
+    "hair": "negro, corto con una pluma de águila",
+    "stance": "postura baja, listo para golpear"
+  },
+  "inferred": [
+    {
+      "trait": "skin_tone",
+      "value": "#c98a5b",
+      "confidence": 0.5,
+      "note": "sin referencia fotográfica; valor de paleta por defecto"
+    },
+    {
+      "trait": "yoke_material",
+      "value": "madera con bandas de cuero",
+      "confidence": 0.7,
+      "note": "basado en fuentes históricas, no en una foto"
+    }
+  ],
+  "decisions": {
+    "stylization": "low-poly 2004, rostro sugerido sin rasgos fotorrealistas",
+    "team_color": "acentos en rojo y turquesa para distinguir del rival"
+  },
+  "doubts": [
+    "confirmar el tocado exacto: ¿pluma suelta o tocado de águila completo?",
+    "verificar si lleva protector de antebrazo en ambos brazos"
+  ],
+  "appearance": {
+    "culture": "mexica",
+    "proportions": {
+      "height": 1.0,
+      "head_scale": 1.0,
+      "torso_length": 1.0,
+      "limb_thickness": 1.05
+    },
+    "colors": {
+      "skin": "#c98a5b",
+      "fabric": "#8a2f2f",
+      "feathers": "#3a6b5b",
+      "accent": "#2c7a8c",
+      "yoke": "#6b3a2a"
+    },
+    "wardrobe": {
+      "maxtlatl": true,
+      "yoke": true,
+      "sandalias": true,
+      "pectoral": false,
+      "headpiece": true,
+      "armbands": true
+    },
+    "headdress": {
+      "feathers": 6,
+      "feather_color": "#3a6b5b",
+      "glyph": "cuauhtli"
+    },
+    "glyph": "cuauhtli"
+  },
+  "generation": {
+    "template": "player_base",
+    "generator_version": "0.1.0",
+    "params": {
+      "seed": 7
+    }
+  },
+  "assets": null,
+  "animations": ["idle", "walking", "hip_strike_high"],
+  "voice": "voz_jugador_cuauhtli",
+  "continuity": {
+    "team": "tenochtitlan",
+    "rival": "tikal",
+    "episodes": []
+  }
+}
