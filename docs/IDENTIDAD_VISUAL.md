@@ -5,14 +5,14 @@ se confirma con los bocetos de F1. Si contradice a `instructivo_diseno.md` en es
 este archivo.
 
 ## 1. La idea en una frase
-Un códice que salió a la calle: atletas mesoamericanos con la actitud de una cascarita de barrio,
-dibujados como un videojuego de 2004.
+Un códice que salió a la calle: atletas urbanos mexas con la actitud de una cascarita de barrio,
+dibujados como un videojuego de 2004, siempre hay un toque hip hop, priorizando siempre atavios con rasgos sacados directamente de referencias arqueologicas aprobadas en la carpeta /refs.
 
 ## 2. Tres capas que no se confunden
 | Capa | Qué aporta | Regla |
 | --- | --- | --- |
 | **Historia** | Cancha, equipo, pelota, iconografía | Con fuente; se declara la cultura |
-| **Calle** | Actitud, encuadre, rótulo, color | Es estilización y se nota |
+| **Calle** | Actitud, encuadre, rótulo, color | Es estilización y se nota | caligrafia | hip-hop
 | **Técnica 2004** | Cómo se renderiza | Parametrizada en `style@1` |
 
 ## 3. Base histórica
