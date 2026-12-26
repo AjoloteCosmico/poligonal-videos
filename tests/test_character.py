@@ -125,6 +125,32 @@ def test_character_rejects_unknown_wardrobe():
         Character.from_dict(data)
 
 
+def test_character_accepts_valid_mandatory_features():
+    data = _character_dict()
+    data["decisions"]["mandatory_features"] = ["skull_mask", "dreadlocks", "beard", "headpiece"]
+    character = Character.from_dict(data)
+    assert character.decisions["mandatory_features"] == [
+        "skull_mask",
+        "dreadlocks",
+        "beard",
+        "headpiece",
+    ]
+
+
+def test_character_rejects_unknown_mandatory_feature():
+    data = _character_dict()
+    data["decisions"]["mandatory_features"] = ["skull_mask", "alas"]
+    with pytest.raises(ValueError):
+        Character.from_dict(data)
+
+
+def test_character_rejects_nonlist_mandatory_features():
+    data = _character_dict()
+    data["decisions"]["mandatory_features"] = "skull_mask"
+    with pytest.raises(ValueError):
+        Character.from_dict(data)
+
+
 def test_character_loads_example():
     path = EXAMPLES / "character_sample.json"
     data = json.loads(path.read_text(encoding="utf-8"))

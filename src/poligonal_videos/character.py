@@ -37,6 +37,12 @@ VALID_VIEWS = frozenset({"front", "side", "back", "three_quarter"})
 VALID_WARDROBE = frozenset(
     {"maxtlatl", "yoke", "sandalias", "pectoral", "headpiece", "armbands"}
 )
+# Rasgos de silueta que el generador debe construir de forma obligatoria cuando
+# aparecen en `decisions.mandatory_features` (no son piezas de vestuario opcionales,
+# sino rasgos de identidad que no pueden omitirse).
+VALID_MANDATORY_FEATURES = frozenset(
+    {"skull_mask", "dreadlocks", "beard", "headpiece"}
+)
 
 _HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 _ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -213,6 +219,7 @@ class Character:
         references = _parse_references(data.get("references", []))
         inferred = _parse_inferred(data.get("inferred", []))
         appearance = _parse_appearance(data.get("appearance", {}))
+        decisions = _parse_decisions(data.get("decisions", {}))
 
         generation = None
         if data.get("generation") is not None:
@@ -237,9 +244,7 @@ class Character:
             references=references,
             observed=data.get("observed", {}) if isinstance(data.get("observed"), dict) else {},
             inferred=inferred,
-            decisions=data.get("decisions", {})
-            if isinstance(data.get("decisions"), dict)
-            else {},
+            decisions=decisions,
             doubts=data.get("doubts", [])
             if isinstance(data.get("doubts"), list)
             else [],
@@ -273,6 +278,24 @@ def _parse_references(raw: Any) -> list[Reference]:
             )
         )
     return refs
+
+
+def _parse_decisions(raw: Any) -> dict[str, Any]:
+    """Valida `decisions` (dict libre) y tipa `mandatory_features` como rasgos de silueta."""
+    if not isinstance(raw, dict):
+        raise ValueError("character@2 inválido: 'decisions' debe ser un objeto")
+    mandatory = raw.get("mandatory_features", [])
+    if not isinstance(mandatory, list) or not all(isinstance(f, str) for f in mandatory):
+        raise ValueError(
+            "character@2 inválido: 'decisions.mandatory_features' debe ser una lista de strings"
+        )
+    for feature in mandatory:
+        if feature not in VALID_MANDATORY_FEATURES:
+            raise ValueError(
+                f"decisions.mandatory_features: rasgo desconocido {feature!r} "
+                f"(válidos: {sorted(VALID_MANDATORY_FEATURES)})"
+            )
+    return raw
 
 
 def _parse_inferred(raw: Any) -> list[InferredTrait]:

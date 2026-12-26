@@ -13,6 +13,7 @@ from poligonal_videos.character import Character
 from poligonal_videos.generator import (
     GENERATOR_VERSION,
     MESH_SCHEMA,
+    NEUTRAL_JOINTS,
     build_character_mesh,
 )
 from poligonal_videos.schema import RIG_JOINTS
@@ -67,6 +68,22 @@ def test_mandatory_features_present() -> None:
     assert "skull_mask" in material_names
     assert "hair" in material_names
     assert "feathers" in material_names
+
+
+def test_skull_mask_faces_front() -> None:
+    # El personaje mira hacia +Z; la máscara de cráneo debe quedar delante de la
+    # cabeza (Z mayor que el centro de la cabeza), nunca en la espalda.
+    mesh = build_character_mesh(_jugador1())
+    head_z = NEUTRAL_JOINTS["head"][2]
+    mask_verts = {
+        idx
+        for face, mat in zip(mesh.faces, mesh.face_material, strict=True)
+        if mat == "skull_mask"
+        for idx in face
+    }
+    assert mask_verts, "no se generó la máscara de cráneo"
+    zs = [mesh.vertices[i][2] for i in mask_verts]
+    assert max(zs) > head_z + 0.05, "la máscara de cráneo debe sobresalir hacia +Z"
 
 
 def test_to_dict_roundtrip_shape() -> None:

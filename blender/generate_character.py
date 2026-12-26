@@ -32,7 +32,17 @@ def _hex_to_rgb(hex_color: str) -> tuple[float, float, float, float]:
 
 def _new_material(name: str, hex_color: str):
     mat = bpy.data.materials.new(name=name)
-    mat.use_nodes = False
+    # En Blender 5.x los materiales nuevos ya usan nodos por defecto (no tocar
+    # `use_nodes`, deprecado). Se colorea el Principled BSDF base.
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    if bsdf is None:
+        bsdf = next(
+            (n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"),
+            None,
+        )
+    if bsdf is not None:
+        bsdf.inputs["Base Color"].default_value = _hex_to_rgb(hex_color)
+        bsdf.inputs["Roughness"].default_value = 1.0
     mat.diffuse_color = _hex_to_rgb(hex_color)
     return mat
 
@@ -120,7 +130,7 @@ def _save_blend(out_dir: Path, blend_name: str) -> Path:
 
 
 def _render_preview(out_dir: Path, render_name: str, views: tuple[str, ...]) -> list[Path]:
-    """Renderiza vistas front/side/back como evidencia PNG (EEVEE, headless)."""
+    """Renderiza vistas front/side/back + primer plano de cabeza como evidencia PNG."""
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
     scene.render.film_transparent = True
@@ -141,17 +151,24 @@ def _render_preview(out_dir: Path, render_name: str, views: tuple[str, ...]) -> 
     bpy.context.collection.objects.link(cam_obj)
     scene.camera = cam_obj
 
-    target = mathutils.Vector((0.0, 0.0, 1.0))
-    radius = 3.0
-    angles = {"front": 0.0, "side": 1.5708, "back": 3.14159}
+    # El personaje mira hacia +Z (la máscara de cráneo es frontal hacia +Z).
+    # Cada vista ubica la cámara y apunta al centro del cuerpo (o a la cabeza en
+    # el primer plano).
+    body_center = mathutils.Vector((0.0, 0.9, 0.0))
+    head_center = mathutils.Vector((0.0, 1.7, 0.0))
+    # vista -> (offset respecto al objetivo, objetivo)
+    offsets = {
+        "front": (mathutils.Vector((0.0, 0.2, 3.0)), body_center),
+        "side": (mathutils.Vector((3.0, 0.2, 0.0)), body_center),
+        "back": (mathutils.Vector((0.0, 0.2, -3.0)), body_center),
+        "head": (mathutils.Vector((0.0, 0.1, 1.2)), head_center),
+    }
     out_paths: list[Path] = []
     for view in views:
-        angle = angles.get(view, 0.0)
-        # Órbita alrededor del eje Z centrada en el personaje.
-        cam_obj.location = (0.0, -radius, 1.55)
+        offset, target = offsets.get(view, offsets["front"])
+        cam_obj.location = target + offset
         direction = target - cam_obj.location
         cam_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
-        cam_obj.rotation_euler.z += angle
         path = out_dir / f"{render_name}_{view}.png"
         scene.render.filepath = str(path)
         bpy.ops.render.render(write_still=True)
@@ -189,7 +206,7 @@ def main(argv: list[str]) -> int:
         glb_path = _export_glb(out_dir, args.id)
         print(f"[blender] -> {glb_path}")
     if args.render:
-        for p in _render_preview(out_dir, args.id, ("front", "side", "back")):
+        for p in _render_preview(out_dir, args.id, ("front", "side", "back", "head")):
             print(f"[blender] -> {p}")
     return 0
 
