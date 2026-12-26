@@ -1,0 +1,93 @@
+{
+  "schema": "poligonal-videos/character@2",
+  "id": "jugador-tepoz",
+  "version": 1,
+  "name": "Jugador de Tepoztlán",
+  "references": [
+    {
+      "path": "referencias/tepox/frente.jpg",
+      "view": "front",
+      "license": "autorizado",
+      "source": "archivo personal del estudio"
+    },
+    {
+      "path": "referencias/tepox/perfil.jpg",
+      "view": "side",
+      "license": "autorizado",
+      "source": "archivo personal del estudio"
+    }
+  ],
+  "observed": {
+    "facial_structure": "pómulos marcados, nariz recta",
+    "hair": "negro, recogido",
+    "build": "atlético, 1.70 m"
+  },
+  "inferred": [
+    {
+      "trait": "skin_tone",
+      "value": "#c98a5b",
+      "confidence": 0.6,
+      "note": "la foto frontal tiene luz cálida"
+    },
+    {
+      "trait": "behind_ear",
+      "value": "sin marcas visibles",
+      "confidence": 0.4,
+      "note": "no se ve en ninguna referencia"
+    }
+  ],
+  "decisions": {
+    "stylization": "low-poly 2004, rostro sugerido sin rasgos fotorrealistas"
+  },
+  "doubts": [
+    "¿lleva arete en la oreja izquierda?",
+    "confirmar color exacto del yugo en exterior"
+  ],
+  "appearance": {
+    "culture": "mexica",
+    "proportions": {
+      "height": 1.0,
+      "head_scale": 1.0,
+      "torso_length": 1.0,
+      "limb_thickness": 1.0
+    },
+    "colors": {
+      "skin": "#c98a5b",
+      "fabric": "#2c7a8c",
+      "feathers": "#2f7a5b",
+      "accent": "#e0a83a",
+      "yoke": "#9e3b2f"
+    },
+    "wardrobe": {
+      "maxtlatl": true,
+      "yoke": true,
+      "sandalias": true,
+      "pectoral": true,
+      "headpiece": true,
+      "armbands": false
+    },
+    "headdress": {
+      "feathers": 6,
+      "feather_color": "#2f7a5b",
+      "glyph": "ollin"
+    },
+    "glyph": "ollin"
+  },
+  "generation": {
+    "template": "player_base",
+    "generator_version": "0.1.0",
+    "params": {
+      "seed": 42
+    }
+  },
+  "assets": {
+    "blend": "assets/jugador-tepoz_v1.blend",
+    "glb": "assets/jugador-tepoz_v1.glb"
+  },
+  "animations": ["idle", "walking"],
+  "voice": "voz_jugador_tepox",
+  "continuity": {
+    "team": "tepoztlan",
+    "episodes": []
+  }
+}
