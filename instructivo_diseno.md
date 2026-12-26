@@ -1,5 +1,9 @@
 # Instructivo de diseño — poligonal-videos
 
+> **Aviso (plan 3.0):** este archivo describe el visor actual. Para estética manda
+> [`docs/IDENTIDAD_VISUAL.md`](docs/IDENTIDAD_VISUAL.md); para el trabajo nuevo, empieza en
+> [`AGENTS.md`](AGENTS.md).
+
 > **Propósito:** este es el **único archivo** que una IA (LLM) necesita leer para generar,
 > sin ambigüedad, **escenarios**, **personajes** o **escenas** del proyecto
 > *poligonal-videos*. Contiene todos los parámetros de diseño, coordenadas, paleta,
