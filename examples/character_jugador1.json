@@ -1,0 +1,57 @@
+{
+  "schema": "poligonal-videos/character@2",
+  "id": "jugador1",
+  "version": 1,
+  "name": "Jugador 1 (Tlachtli)",
+  "references": [
+    { "path": "ref/jugador1/863634118_1586870326820562_1622235392463734494_n.jpg", "view": "front", "license": "autorizado", "source": "foto autorizada" },
+    { "path": "ref/jugador1/865655233_1099862746008177_1822046026828227299_n.jpg", "view": "three_quarter", "license": "autorizado", "source": "foto autorizada" },
+    { "path": "ref/jugador1/867413253_1430719368556272_4467445708794804746_n.jpg", "view": "three_quarter", "license": "autorizado", "source": "foto autorizada" },
+    { "path": "ref/jugador1/866081402_1134887535942309_8018784159853563136_n.jpg", "view": "three_quarter", "license": "autorizado", "source": "foto autorizada (vista por confirmar)" }
+  ],
+  "observed": {
+    "build": "Complexión media y robusta, muslos fuertes, abdomen suave sin musculatura marcada, piel morena. Barba oscura. Cabello oscuro en rastas largas y delgadas, con parte recogida atrás junto a un penacho de plumas moradas con algunas puntas cafés. Máscara blanca de cráneo que cubre la parte superior del rostro hasta los dientes superiores. Collar de cuentas verdes, rojizas y oscuras. Torso descubierto. Faja turquesa anudada al frente. Paño delantero blanco con rombos verdes, volutas rojas y blancas, franja amarilla con círculos negros y borde rojo, con una tira negra encima. Correas de cuero café y una pieza gris oscura en la cadera. Prenda gris visible bajo la faja. Amarre de cuero o gamuza café en el tobillo derecho. Pies descalzos. No se ven brazaletes ni rodilleras.",
+    "stance": "Posturas dinámicas de juego: apoyo en la pierna izquierda con la derecha levantada y flexionada; torso muy inclinado con la pelota en el aire; base abierta con rodillas flexionadas y brazos extendidos, puños cerrados y mirada hacia la pelota. La pelota es esférica, gris oscura y de aspecto macizo.",
+    "role": "jugador de tlachtli"
+  },
+  "inferred": [
+    { "trait": "protección de cadera", "value": "protector de cadera de cuero y material oscuro (no un yugo rígido)", "confidence": 0.8, "note": "Las correas y la pieza oscura rodean la cadera, zona de golpeo habitual. No se ve completa." },
+    { "trait": "prenda inferior", "value": "maxtlatl con paño delantero decorado", "confidence": 0.85, "note": "La faja y el paño colgante corresponden a la forma de un maxtlatl. No se aprecia todo el amarre." },
+    { "trait": "modalidad de juego", "value": "juego de cadera", "confidence": 0.75, "note": "Lleva protección en la cadera y usa las manos en puño sin tocar la pelota. Las fotos no muestran el instante del impacto." },
+    { "trait": "contexto", "value": "exhibición o partido actual en Cuautitlán", "confidence": 0.7, "note": "El muro dice CUAUTITLÁN y la cancha tiene acabados modernos. El rótulo no confirma fecha ni tipo de evento." },
+    { "trait": "referencia cultural", "value": "mexica", "confidence": 0.4, "note": "Se apoya sobre todo en la ubicación en el centro de México. El atuendo por sí solo no permite asegurar una cultura." },
+    { "trait": "proporciones", "value": "extremidades ligeramente gruesas, altura estándar", "confidence": 0.5, "note": "Estimación visual de la complexión. No hay una escala fiable para medir la estatura." }
+  ],
+  "decisions": {
+    "stylization": "low-poly 2004, rostro sugerido sin rasgos fotorrealistas",
+    "team_color": "#3a86a8",
+    "mandatory_features": ["skull_mask", "dreadlocks", "beard", "headpiece"],
+    "nota": "Se usa azul maya de la paleta del proyecto por ser cercano a la faja turquesa; la tela conserva el color estimado de las fotos. La máscara de cráneo, las rastas y la barba son los rasgos de silueta prioritarios. El penacho se simplifica a 7 plumas. El glifo ollin es una elección de diseño y no se observa en el atuendo. El collar no se cuenta como pectoral. El amarre del tobillo no se cuenta como sandalia. La prenda gris interior se omite en el modelo. Sin yugo: la protección de cadera no se modela como yugo rígido. Hasta validar las referencias, tratar el diseño como recreación contemporánea y no como reconstrucción histórica."
+  },
+  "doubts": [
+    "Se mencionan 4 fotos autorizadas; la cuarta (866081402...) se agregó al contrato pero su vista queda por confirmar.",
+    "No hay vista lateral completa ni posterior: no se conoce la espalda del atuendo, el cierre de la máscara ni la forma del recogido.",
+    "No se puede confirmar la construcción ni el material del protector de cadera.",
+    "No se puede confirmar el material de la máscara, las cuentas ni la pelota.",
+    "No se sabe si las rastas son cabello natural, extensiones o parte del tocado.",
+    "Se desconoce la función del amarre del tobillo derecho.",
+    "La cultura representada no está declarada. Mexica es una asignación provisional.",
+    "No se recibió la carpeta /refs: los atavíos, incluida la máscara de cráneo, no están cotejados con referencias arqueológicas aprobadas.",
+    "Los motivos del paño no se identifican con seguridad como ninguno de los glifos de la lista.",
+    "Los colores son estimaciones visuales y pueden variar por la iluminación.",
+    "No hay información sobre su equipo, rival, voz ni estatura."
+  ],
+  "appearance": {
+    "culture": "mexica",
+    "proportions": { "height": 1.0, "head_scale": 1.0, "torso_length": 1.0, "limb_thickness": 1.1 },
+    "colors": { "skin": "#ad7650", "fabric": "#11747f", "feathers": "#3b1458", "accent": "#e8a21e", "yoke": "#8a5634" },
+    "wardrobe": { "maxtlatl": true, "yoke": false, "sandalias": false, "pectoral": false, "headpiece": true, "armbands": false },
+    "headdress": { "feathers": 7, "feather_color": "#3b1458", "glyph": "ollin" },
+    "glyph": "ollin"
+  },
+  "generation": { "template": "player_base", "generator_version": "0.1.0", "params": { "seed": 1 } },
+  "assets": null,
+  "animations": ["idle", "walking", "hip_strike_high"],
+  "voice": "voz_jugador1",
+  "continuity": { "team": "por_confirmar", "rival": null, "episodes": [] }
+}
