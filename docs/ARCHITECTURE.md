@@ -93,3 +93,58 @@ window.__pv = {
 - **Nueva fuente de pose**: implementar `Loader` en `ingest/` y registrarlo; nada mas cambia.
 - **Nuevo rig**: ampliar `RIG_JOINTS`/`BONES` y el mapeo en `skeleton.py`; el visor solo conoce nombres de articulacion.
 - **Nuevo preset de escena**: un modulo en `viewer/src/scenes/` que devuelva un `THREE.Group` y metadatos de camara.
+
+
+---
+
+## 9. Arquitectura objetivo: estudio 3D y producción narrativa
+
+Las secciones anteriores documentan el pipeline existente de captura/retarget y render. Esta sección describe la evolución objetivo; no afirma que estos componentes estén implementados.
+
+### 9.1 Responsabilidades
+
+| Componente | Responsabilidad |
+| --- | --- |
+| Blender | Fuente editable de personajes, rigs, materiales, texturas, utilería, escenarios y animaciones; automatización mediante Python; exportación GLB/glTF |
+| Three.js | Visor/editor web, carga de GLB, inspección 360°, composición, cámaras, animación y render de ejecución |
+| Python | CLI, JSON Schema, gestión de proyectos y activos, invocación de Blender, validación y orquestación |
+| Playwright | Captura determinista del visor Three.js en Chromium headless |
+| FFmpeg | Mezcla, música, efectos, subtítulos y codificación/verificación MP4 |
+| TTS | Generación de voz por personaje, con proveedor intercambiable y caché |
+
+Blender es fundamental para la autoría y control de calidad 3D. Three.js no lo sustituye: ofrece una experiencia ligera de inspección y ejecución. Los archivos .blend se conservan como fuentes editables y GLB como activos de intercambio/ejecución.
+
+### 9.2 Flujo de activos y producción
+
+~~~text
+referencias fotográficas + descripción
+  -> asistente IA -> character@2
+  -> validación -> plantilla/generador Blender -> rig y materiales -> GLB
+  -> visor Three.js -> revisión humana -> biblioteca aprobada
+
+brief de escenario -> scene@1/court@1
+  -> constructores y Blender -> GLB -> visor -> aprobación
+
+biblioteca de activos + motion@1 + story@1
+  -> director/timeline -> cámaras, acciones y diálogos
+  -> audio/TTS + subtítulos -> Three.js/Playwright
+  -> FFmpeg -> MP4 + manifiesto
+~~~
+
+### 9.3 Estudio de personajes
+
+El editor debe mostrar un fondo/iluminación de estudio, órbita 360°, zoom, vistas ortogonales y tres cuartos, pose neutral y animaciones de prueba. Debe permitir inspeccionar silueta, proporciones, vestuario, materiales y accesorios, comparar versiones y aprobar/rechazar cambios.
+
+La IA genera una especificación estructurada; un generador versionado la convierte en geometría mediante plantillas paramétricas, scripts Blender y/o activos externos autorizados. La fotografía no determina por sí sola toda la geometría oculta: las inferencias deben distinguirse de rasgos observados y quedar sujetas a corrección humana.
+
+### 9.4 Escenarios y actuación
+
+Los escenarios son documentos declarativos y activos editables en Blender, con previsualización y aprobación en Three.js. La biblioteca de animaciones incluye acciones cotidianas y reacciones; MediaPipe sigue disponible para capturar movimientos y alimentar motion@1, sin ser requisito por episodio.
+
+### 9.5 Render de historias
+
+story@1 se valida antes de ejecutar. El director convierte planos, cámaras, acciones, diálogos y tiempos en una timeline determinista. Playwright controla el visor mediante una API estable; FFmpeg integra audio y subtítulos. Cada render genera MP4 y manifiesto con versiones, hashes, configuración y entradas utilizadas.
+
+### 9.6 Política de render
+
+El render principal de episodios será Three.js/Playwright mientras satisfaga la calidad y los efectos requeridos. Blender permanece como herramienta de autoría, rigging, animación y validación. Renderizar episodios dentro de Blender solo se considerará si una prueba comparativa demuestra una necesidad concreta.
