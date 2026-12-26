@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 from poligonal_videos.cli import main
@@ -54,8 +55,11 @@ def test_cli_missing_input(tmp_path: Path):
     assert rc == 1
 
 
-def test_cli_render_missing_deps(tmp_path: Path):
-    # Sin playwright instalado, render debe salir con código 2.
+def test_cli_render_missing_deps(tmp_path: Path, monkeypatch):
+    # Simula la ausencia de las dependencias de render para que la prueba sea
+    # independiente del entorno (F0.4): render debe salir con código 2.
+    monkeypatch.setitem(sys.modules, "playwright", None)
+    monkeypatch.setitem(sys.modules, "imageio_ffmpeg", None)
     clip = tmp_path / "s.json"
     clip.write_text("{}", encoding="utf-8")
     rc = main(["render", str(clip), "-o", str(tmp_path / "v.mp4")])

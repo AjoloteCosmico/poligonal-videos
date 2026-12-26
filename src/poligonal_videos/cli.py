@@ -51,6 +51,9 @@ def _build_parser() -> argparse.ArgumentParser:
 
     p_demo = sub.add_parser("demo", help="Genera un clip sintético de demostración.")
     p_demo.add_argument("-o", "--output", default="demo.mp4", help="Ruta de salida MP4.")
+    p_demo.add_argument("--fps", type=float, default=30.0)
+    p_demo.add_argument("--size", default="1080x1920", help="Ancho x alto (por defecto 1080x1920).")
+    p_demo.add_argument("--duration", type=float, default=6.0, help="Duración en segundos.")
 
     return parser
 
@@ -105,7 +108,7 @@ def _cmd_demo(args: argparse.Namespace) -> int:
     _check_render_deps()
     from .render import render_demo  # import perezoso
 
-    render_demo(args.output)
+    render_demo(args.output, fps=args.fps, size=args.size, duration=args.duration)
     print(f"[demo] -> {args.output}")
     return 0
 
@@ -160,8 +163,3 @@ def main(argv: list[str] | None = None) -> int:
     except RenderDepsMissing as exc:
         print(f"error: faltan dependencias de render: {exc}", file=sys.stderr)
         return EXIT_DEPS_MISSING
-    except Exception as exc:  # noqa: BLE001 — mensaje limpio para errores de Fase 2/3
-        if exc.__class__.__name__ == "RenderNotImplemented":
-            print(f"error: {exc}", file=sys.stderr)
-            return 1
-        raise
