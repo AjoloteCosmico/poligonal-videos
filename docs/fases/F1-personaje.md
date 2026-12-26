@@ -18,8 +18,10 @@ Leer: `../PLAN.md` §6, `../PRODUCCION_NARRATIVA.md` §4, `../IDENTIDAD_VISUAL.m
 - [ ] **F1.5** Materiales y textura atlas de 256×256 según la identidad visual; piezas
   intercambiables (yugo, maxtlatl, rodillera, tocado…).
 - [ ] **F1.6** Exportación GLB con nombres y convenciones estables (fuente `.blend` editable).
-- [ ] **F1.7** Visor/editor 360°: órbita, zoom, vistas frontal/lateral/trasera/tres cuartos,
-  pose neutral, animaciones de prueba y comparación de versiones.
+- [x] **F1.7** Visor/editor 360°: órbita, zoom, vistas frontal/lateral/trasera/tres cuartos,
+  pose neutral, animaciones de prueba y comparación de versiones. Implementado en
+  `viewer/character.html` + `viewer/src/character-viewer.js` (API `window.__pvCharacter`,
+  pose neutral en `neutral-pose.js`, comparación `?a=..&b=..`). Evidencia: `showcase/F1/*.png`.
 - [ ] **F1.8** Comando `preview character.json` → hoja con frente, lado, espalda y giro 360°,
   e impresión de presupuesto (triángulos y tamaño de textura).
 - [ ] **F1.9** Guardar JSON, GLB, referencias autorizadas y manifiesto con versiones/hashes.

@@ -48,7 +48,7 @@ Inventario de la máquina de render (levantado 2026-12-26):
 - [x] Reconciliar `docs/fases/FN-*.md` con el roadmap vigente: la numeración de fases cambió (ver bitácora).
 - [ ] Elegir estrategia técnica de generación 3D asistida por IA y validar licencias antes de adoptarla.
 - [ ] Determinar si se usará TTS local, remoto o ambos; comparar calidad, costo y derechos de uso.
-- [ ] Definir ubicación privada de fotografías y referencias personales.
+- [ ] Definir ubicación privada de fotografías y referencias personales. (Hay 4 fotos autorizadas de un jugador en `ref/jugador1/`; permanecen sin versionar por la regla 9.)
 - [ ] Elegir escenario y personajes iniciales para la primera producción.
 - [ ] Confirmar licencias de modelos, texturas, animaciones, música y tipografías.
 - [ ] Identificar quién aprueba referencias históricas/culturales cuando el contenido lo requiera.
@@ -62,3 +62,4 @@ Inventario de la máquina de render (levantado 2026-12-26):
 | 2026-12-26 | Copilot | Verificación de F0: 23/23 pruebas verdes y ruff limpio; corregido test de animación del demo y anotación de tipo en `render.py`. Inventario de hardware (RX 9060, sin Blender). Detectada discrepancia de numeración entre `docs/fases/` y el roadmap. |
 | 2026-12-26 | Copilot | Inicio de F1: reescrito `F1-personaje.md` al nuevo "Estudio de personajes" e implementado el contrato `character@2` (`src/poligonal_videos/character.py`) con ejemplo, 13 pruebas y validación. Reconciliada la numeración de `docs/fases/` con el roadmap (F2 escenarios, F3 animaciones, F4 narrativo, F5 audio/render, F6 episodio, F7 producción, F8 IA asistida; eliminados captura y editores como fases independientes). |
 | 2026-12-26 | Copilot | Blender 5.3.1 instalado y verificado en modo headless (`bpy` 5.3.1). Detectados 3 videos de referencia en `inputs/` (gitignored). Añadidos ejemplos `character_mexica.json` y `character_maya.json`. Correcciones F0.9/F0.10: README (18 articulaciones, enlace ADR), `docs/LICENCIAS.md` y referencia rota a `instructivo_diseno.md` en DATA_FORMAT. Documentado `character@2` implementado en DATA_FORMAT §8. |
+| 2026-12-26 | Copilot | F1.7 visor 360° de personajes: `viewer/character.html` (órbita, zoom, vistas frontal/lateral/trasera/tres cuartos, pose neutral, idle, comparación `?a=&b=`). `buildPuppet` ahora lee `appearance` de `character@2` y activa vestuario (maxtlatl, yugo, sandalias, pectoral, brazaletes, tocado). Pruebas `tests/test_viewer.py`. Evidencia renderizada en `showcase/F1/`. Decisión de versionado: artefactos de `showcase/` se versionan vía Git LFS. |

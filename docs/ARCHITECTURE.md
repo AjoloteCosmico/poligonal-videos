@@ -82,6 +82,25 @@ window.__pv = {
 - `?frame=N` congela el visor en un frame.
 - El render headless usa `deviceScaleFactor=1`, `preserveDrawingBuffer` no es necesario si se captura justo despues de `render()` (se usa `page.screenshot` sobre el canvas o `canvas.toDataURL` tras forzar `render()`).
 
+### 6.1. Visor de personajes 360°
+
+`viewer/character.html` inspecciona un `character@2` en pose neutral con órbita, zoom y
+vistas predefinidas. Expone su propia API determinista:
+
+```js
+window.__pvCharacter = {
+  ready: Promise,        // resuelve cuando el/los personaje(s) estan montados
+  setView(name),         // "front" | "side" | "back" | "three_quarter"
+  setIdle(on),           // activa/desactiva la animacion de prueba (idle)
+  captureDataURL(),      // PNG data URL del canvas
+  triangles, name,       // presupuesto de triangulos y nombre del personaje
+};
+```
+
+- `?character=url` carga un personaje; `?a=url&b=url` compara dos (version A vs B).
+- La pose neutral vive en `viewer/src/neutral-pose.js` y coincide con `RIG_JOINTS`
+  (verificado por `tests/test_viewer.py`).
+
 ## 7. Manejo de errores
 
 - Errores de entrada -> `ValueError` con ruta y motivo (ej. "faltan landmarks 23/24 en frame 12").

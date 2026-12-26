@@ -31,6 +31,10 @@ frames/
 !docs/**/*.png
 !docs/**/*.svg
 !viewer/**/poster.png
+# Artefactos visibles de cada fase (regla 5 de AGENTS.md): versionados vía Git LFS.
+!showcase/**/*.mp4
+!showcase/**/*.png
+!showcase/**/*.glb
 
 # Entorno y editores
 .env
