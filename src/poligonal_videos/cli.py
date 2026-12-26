@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import os
+import shutil
+import subprocess
 import sys
+from pathlib import Path
 
 from .ingest.registry import load_pose_clip
 from .schema import PoseClip, SkeletonClip, read_json, write_json
@@ -54,6 +58,20 @@ def _build_parser() -> argparse.ArgumentParser:
     p_demo.add_argument("--fps", type=float, default=30.0)
     p_demo.add_argument("--size", default="1080x1920", help="Ancho x alto (por defecto 1080x1920).")
     p_demo.add_argument("--duration", type=float, default=6.0, help="Duración en segundos.")
+
+    p_generate = sub.add_parser(
+        "generate", help="Genera malla/armature (.blend y GLB) desde character@2."
+    )
+    p_generate.add_argument("input", help="Archivo character@2 (JSON).")
+    p_generate.add_argument("-o", "--output", default="out", help="Directorio de salida.")
+    p_generate.add_argument("--blender", help="Ruta al ejecutable de Blender.")
+    p_generate.add_argument("--glb", action="store_true", help="Exportar también GLB.")
+    p_generate.add_argument(
+        "--render", action="store_true", help="Renderizar vistas front/side/back como evidencia."
+    )
+    p_generate.add_argument(
+        "--mesh-only", action="store_true", help="Solo emitir character-mesh@1 (sin Blender)."
+    )
 
     return parser
 
@@ -113,6 +131,81 @@ def _cmd_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_generate(args: argparse.Namespace) -> int:
+    from .character import Character
+    from .generator import build_character_mesh, write_mesh
+
+    character = Character.from_dict(read_json(args.input))
+    mesh = build_character_mesh(character)
+
+    out_dir = Path(args.output)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    mesh_path = write_mesh(mesh, out_dir / f"{character.id}.mesh.json")
+    print(
+        f"[generate] {character.id}: {mesh.vertex_count} vértices, "
+        f"{mesh.triangle_count} triángulos -> {mesh_path}"
+    )
+
+    if args.mesh_only:
+        return 0
+
+    blender = _resolve_blender(args.blender)
+    if blender is None:
+        print(
+            "[generate] No se encontró Blender; usa --blender <ruta> o instálalo. "
+            "Se emitió solo character-mesh@1.",
+            file=sys.stderr,
+        )
+        return EXIT_DEPS_MISSING
+
+    driver = Path(__file__).resolve().parents[2] / "blender" / "generate_character.py"
+    cmd = [
+        blender,
+        "--background",
+        "--python",
+        str(driver),
+        "--",
+        "--mesh",
+        str(mesh_path),
+        "--out",
+        str(out_dir),
+        "--id",
+        character.id,
+    ]
+    if args.glb:
+        cmd.append("--glb")
+    if args.render:
+        cmd.append("--render")
+
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        print(result.stderr or result.stdout, file=sys.stderr)
+        return 1
+    print(result.stdout.strip())
+    return 0
+
+
+def _resolve_blender(blender_arg: str | None) -> str | None:
+    if blender_arg:
+        return blender_arg if os.path.isfile(blender_arg) else None
+    # Rutas comunes de Windows.
+    candidates = [
+        os.environ.get("BLENDER_PATH"),
+        "blender",
+    ]
+    for c in candidates:
+        if c and shutil.which(c):
+            return c
+    # Program Files: buscar la versión instalada.
+    base = Path("C:/Program Files/Blender Foundation")
+    if base.exists():
+        for child in sorted(base.iterdir(), reverse=True):
+            exe = child / "blender.exe"
+            if exe.exists():
+                return str(exe)
+    return None
+
+
 def _check_render_deps() -> None:
     missing: list[str] = []
     try:
@@ -150,6 +243,7 @@ def main(argv: list[str] | None = None) -> int:
         "pipeline": _cmd_pipeline,
         "render": _cmd_render,
         "demo": _cmd_demo,
+        "generate": _cmd_generate,
     }
     handler = handlers.get(args.command)
     if handler is None:

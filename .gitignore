@@ -35,6 +35,7 @@ frames/
 !showcase/**/*.mp4
 !showcase/**/*.png
 !showcase/**/*.glb
+!assets/**/*.glb
 
 # Entorno y editores
 .env

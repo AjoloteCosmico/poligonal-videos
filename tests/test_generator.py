@@ -1,0 +1,79 @@
+"""Pruebas del generador de malla `character-mesh@1` (F1.4).
+
+Verifican que una especificación `character@2` produce una malla continua con
+pesos de piel referidos al rig canónico y dentro del presupuesto de triángulos.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from poligonal_videos.character import Character
+from poligonal_videos.generator import (
+    GENERATOR_VERSION,
+    MESH_SCHEMA,
+    build_character_mesh,
+)
+from poligonal_videos.schema import RIG_JOINTS
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+EXAMPLES = REPO_ROOT / "examples"
+
+
+def _jugador1() -> Character:
+    data = json.loads((EXAMPLES / "character_jugador1.json").read_text(encoding="utf-8"))
+    return Character.from_dict(data)
+
+
+def test_mesh_schema_and_version() -> None:
+    mesh = build_character_mesh(_jugador1())
+    assert mesh.schema == MESH_SCHEMA
+    assert mesh.generator_version == GENERATOR_VERSION
+
+
+def test_triangle_budget() -> None:
+    mesh = build_character_mesh(_jugador1())
+    assert 1500 <= mesh.triangle_count <= 3000, mesh.triangle_count
+
+
+def test_joints_and_bones_match_rig() -> None:
+    mesh = build_character_mesh(_jugador1())
+    assert set(mesh.joints) == set(RIG_JOINTS)
+    # 17 huesos del rig canónico.
+    assert len(mesh.bones) == 17
+
+
+def test_weights_reference_valid_joints() -> None:
+    mesh = build_character_mesh(_jugador1())
+    assert len(mesh.weights) > 0
+    for joint, vert_idx, weight in mesh.weights:
+        assert joint in mesh.joints
+        assert 0 <= vert_idx < mesh.vertex_count
+        assert 0.0 < weight <= 1.0
+
+
+def test_every_face_has_material() -> None:
+    mesh = build_character_mesh(_jugador1())
+    assert len(mesh.face_material) == len(mesh.faces)
+    valid = set(mesh.materials)
+    assert set(mesh.face_material) <= valid
+
+
+def test_mandatory_features_present() -> None:
+    # La máscara de cráneo, rastas, barba y tocado son rasgos obligatorios.
+    mesh = build_character_mesh(_jugador1())
+    material_names = set(mesh.face_material)
+    assert "skull_mask" in material_names
+    assert "hair" in material_names
+    assert "feathers" in material_names
+
+
+def test_to_dict_roundtrip_shape() -> None:
+    mesh = build_character_mesh(_jugador1())
+    d = mesh.to_dict()
+    assert d["schema"] == MESH_SCHEMA
+    assert len(d["vertices"]) == mesh.vertex_count
+    assert len(d["faces"]) == mesh.triangle_count
+    assert len(d["face_material"]) == mesh.triangle_count
+    assert len(d["weights"]) == len(mesh.weights)
