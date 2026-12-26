@@ -1,6 +1,7 @@
-# F0: Reparar la base y primer MP4
+# F0: Base técnica y pipeline verificable
 
-**Objetivo:** que lo que existe funcione bien y produzca un video.
+**Objetivo:** instalación reproducible, CLI base, validaciones, visor y prueba de render
+técnico. Que lo que existe funcione bien y produzca un video.
 
 ## Tareas
 - [ ] **F0.1** `skeleton.py`: `_fix_low_visibility` mezcla coordenadas de mundo (frame anterior)
@@ -12,9 +13,9 @@
   futuro) o eliminarlo. Prueba con hueco de 3 cuadros.
 - [ ] **F0.4** `test_cli_render_missing_deps` falla si Playwright está instalado. Simular la
   ausencia en la prueba.
-- [ ] **F0.5** Implementar `render.py` (Playwright + ffmpeg, cuadro por cuadro) para 16:9 y 9:16.
+- [x] **F0.5** Implementar `render.py` (Playwright + ffmpeg, cuadro por cuadro) para 16:9 y 9:16.
   El visor debe usar el tamaño y el encuadre pedidos.
-- [ ] **F0.6** `demo` genera `showcase/F0/demo.mp4`.
+- [x] **F0.6** `demo` genera `showcase/F0/demo.mp4`.
 - [ ] **F0.7** `.gitignore`: permitir `showcase/**` y `assets/**` (hoy excluye mp4, png, jpg,
   glb). Decidir Git LFS para archivos de más de 5 MB.
 - [ ] **F0.8** Visor: mostrar a todas las personas del clip; `ingest`/`pipeline` aceptan más de una.
@@ -28,4 +29,4 @@
 - [ ] Dos ejecuciones dan cuadros idénticos en la misma máquina.
 - [ ] Las pruebas de F0.1–F0.3 existen y pasan.
 - [ ] La galería abre desde un celular con su URL pública.
-- [ ] Se cumple la definición común (PLAN §5).
+- [ ] Se cumple la definición común (PLAN §10).

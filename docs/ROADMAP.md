@@ -2,12 +2,12 @@
 
 Actualizado: 2026-12-26. La visión está en [PLAN.md](PLAN.md) y el diseño de producción en [PRODUCCION_NARRATIVA.md](PRODUCCION_NARRATIVA.md).
 
-**Fase activa: F0 — base técnica.** No se inicia el primer episodio hasta completar los cimientos de personajes, escenarios, animación, narrativa y audio.
+**Fase activa: F0 → F1.** No se inicia el primer episodio hasta completar los cimientos de personajes, escenarios, animación, narrativa y audio.
 
 | Fase | Estado | Entregable verificable | Bloquea |
 | --- | --- | --- | --- |
-| F0 Base técnica | ⬜ pendiente | Instalación reproducible, CLI base, validadores, visor y render técnico de prueba | Todas |
-| F1 Estudio de personajes | ⬜ pendiente | Especificación desde fotos, generación Blender, rig, GLB, visor 360° y aprobación | F2, F3, F4 |
+| F0 Base técnica | 🟨 en curso | Instalación reproducible, CLI base, validadores, visor y render técnico de prueba | Todas |
+| F1 Estudio de personajes | 🟨 en curso | Especificación desde fotos, generación Blender, rig, GLB, visor 360° y aprobación | F2, F3, F4 |
 | F2 Estudio de escenarios | ⬜ pendiente | Escenario editable, utilería, GLB, cámaras de referencia y aprobación | F4 |
 | F3 Biblioteca de animaciones | ⬜ pendiente | Clips reutilizables y catálogo por rig; captura MediaPipe opcional | F4 |
 | F4 Motor narrativo | ⬜ pendiente | story@1, validación, timeline, planos, acciones y cámaras | F5 |
@@ -26,9 +26,26 @@ Estados: ⬜ pendiente · 🟨 en curso · 🟦 esperando aprobación humana · 
 - F6 no se adelanta: el primer video es consecuencia de una base aprobada, no un atajo para construirla.
 - No crear ramas adicionales: el desarrollo continúa sobre main.
 
+## Hardware de producción
+
+Inventario de la máquina de render (levantado 2026-12-26):
+
+| Componente | Valor |
+| --- | --- |
+| Sistema operativo | Windows 11 Pro (build 26300), 64 bits |
+| CPU | Intel Core i5-14400F, 10 núcleos / 16 hilos |
+| GPU | AMD Radeon RX 9060 (RDNA4) — VRAM por confirmar |
+| RAM | ~16 GB |
+| Python | 3.12.5 |
+| FFmpeg | presente (gyan.dev essentials) |
+| Git LFS | 3.7.1 |
+| Blender | **no instalado** (bloquea F1) |
+
 ## Bloqueos y decisiones pendientes
 
-- [ ] Inventario de sistema operativo, GPU y VRAM de las computadoras de producción.
+- [x] Inventario de sistema operativo, GPU y VRAM de las computadoras de producción (ver arriba; VRAM de la RX 9060 por confirmar).
+- [ ] Instalar Blender (necesario para F1: generación, rig y exportación GLB).
+- [x] Reconciliar `docs/fases/FN-*.md` con el roadmap vigente: la numeración de fases cambió (ver bitácora).
 - [ ] Elegir estrategia técnica de generación 3D asistida por IA y validar licencias antes de adoptarla.
 - [ ] Determinar si se usará TTS local, remoto o ambos; comparar calidad, costo y derechos de uso.
 - [ ] Definir ubicación privada de fotografías y referencias personales.
@@ -42,3 +59,5 @@ Estados: ⬜ pendiente · 🟨 en curso · 🟦 esperando aprobación humana · 
 | --- | --- | --- |
 | 2026-12-25 | Claude | Plan 3.0, identidad visual y diseño de captura y escenarios. Sin cambios de código. |
 | 2026-12-26 | ChatGPT | Reestructuración documental hacia estudio de personajes, Blender como autoría 3D, escenarios, motor narrativo y producción por comando. Sin cambios de código. |
+| 2026-12-26 | Copilot | Verificación de F0: 23/23 pruebas verdes y ruff limpio; corregido test de animación del demo y anotación de tipo en `render.py`. Inventario de hardware (RX 9060, sin Blender). Detectada discrepancia de numeración entre `docs/fases/` y el roadmap. |
+| 2026-12-26 | Copilot | Inicio de F1: reescrito `F1-personaje.md` al nuevo "Estudio de personajes" e implementado el contrato `character@2` (`src/poligonal_videos/character.py`) con ejemplo, 13 pruebas y validación. Reconciliada la numeración de `docs/fases/` con el roadmap (F2 escenarios, F3 animaciones, F4 narrativo, F5 audio/render, F6 episodio, F7 producción, F8 IA asistida; eliminados captura y editores como fases independientes). |

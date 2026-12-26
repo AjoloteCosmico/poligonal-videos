@@ -1,6 +1,6 @@
-# F8: Una IA produce de principio a fin
+# F8: IA asistida de extremo a extremo
 
-**Objetivo:** de una idea en texto a un MP4 revisable.
+**Objetivo:** de una idea en texto a un MP4 revisable, con validación y aprobación humana.
 
 ## Tareas
 - [ ] **F8.1** Todos los comandos aceptan `--json` y devuelven errores estructurados.
@@ -17,4 +17,4 @@
 - [ ] Desde una frase, una IA entrega MP4, guion, fuentes e informe sin ayuda técnica.
 - [ ] Logra 4 de las 5 ideas de prueba sin errores de validación ni de render.
 - [ ] Nunca publica sola: el último paso es aprobación humana.
-- [ ] Se cumple la definición común (PLAN §5).
+- [ ] Se cumple la definición común (PLAN §10).

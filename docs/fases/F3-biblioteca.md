@@ -1,24 +1,30 @@
-# F3: Biblioteca de movimientos
+# F3: Biblioteca de animaciones
 
-**Objetivo:** un catálogo reutilizable que una persona o IA pueda combinar.
+**Objetivo:** un catálogo reutilizable de animaciones (idle, talking, walking, sitting y
+reacciones) que una persona o IA pueda combinar. La captura MediaPipe es una fuente opcional
+de nuevos movimientos, no un requisito.
 
 ## Lista inicial (ajustar con un jugador)
-Espera · caminar · trotar · carrera lateral · golpe de cadera alto · golpe de cadera a ras ·
-barrida al piso · levantarse · saque · recepción fallida · celebrar · reclamar · saludo ritual.
+Espera · respirar · caminar · trotar · sentarse · hablar · escuchar · asentir · señalar · reír ·
+sorprenderse · molesto · discutir · golpe de cadera alto · golpe de cadera a ras · barrida al
+piso · levantarse · saque · celebrar · reclamar · saludo ritual.
 
 ## Tareas
-- [ ] **F3.1** Estructura `library/motions/<id>/` con `motion.json` y `preview.gif`.
-- [ ] **F3.2** Etiquetas: categoría, parte de contacto, altura, lado, ¿ciclable?, origen, permiso.
-- [ ] **F3.3** Entradas y salidas: transición (mezcla) entre movimientos.
-- [ ] **F3.4** Espejo izquierda/derecha, cambio de velocidad y recorte.
-- [ ] **F3.5** Editor de cuadros clave para movimientos sin video (celebrar, gestos).
-- [ ] **F3.6** `motions list --json` y `motions show <id>`.
-- [ ] **F3.7** Galería web del catálogo.
+- [ ] **F3.1** Contrato `motion@1` (ID, versión, clip, rig compatible, duración, FPS, etiquetas,
+  origen, licencia, metadatos de retarget). Con validación, ejemplos y pruebas.
+- [ ] **F3.2** Estructura `library/motions/<id>/` con `motion.json` y `preview.gif`.
+- [ ] **F3.3** Etiquetas: categoría, parte de contacto, altura, lado, ¿ciclable?, origen, permiso.
+- [ ] **F3.4** Entradas y salidas: transición (mezcla) entre movimientos.
+- [ ] **F3.5** Espejo izquierda/derecha, cambio de velocidad y recorte.
+- [ ] **F3.6** Editor de cuadros clave para movimientos sin video (celebrar, gestos).
+- [ ] **F3.7** `motions list --json` y `motions show <id>`.
+- [ ] **F3.8** Galería web del catálogo.
+- [ ] **F3.9** (opcional) Captura MediaPipe → `pose-clip@1` → `skeleton-clip@1` → `motion@1`.
 
 ## Terminada cuando
-- [ ] Hay al menos 12 movimientos, 4 de ellos golpes reales.
-- [ ] Todos tienen vista previa, etiquetas, origen y permiso.
+- [ ] Hay al menos 12 movimientos que cubren idle, talking, walking, sitting y reacciones.
+- [ ] Todos tienen vista previa, etiquetas, origen, permiso y rig compatible declarado.
 - [ ] Una secuencia de 5 movimientos se ve continua, sin brincos.
 - [ ] Funcionan en 2 personajes de proporciones distintas.
 - [ ] **(humano)** Un jugador revisó los nombres y los golpes.
-- [ ] Se cumple la definición común (PLAN §5).
+- [ ] Se cumple la definición común (PLAN §10).
