@@ -1,4 +1,4 @@
-"""Generador de malla `character-mesh@1` a partir de una especificación `character@2`.
+"""Generador de malla `character-mesh@2` a partir de una especificación `character@2`.
 
 Construye, de forma determinista y sin depender de Blender, una malla low-poly
 **continua** (un solo buffer de vértices/caras) del cuerpo humanoide y sus rasgos
@@ -26,8 +26,8 @@ import numpy as np
 from .character import Character
 from .schema import BONES
 
-MESH_SCHEMA = "poligonal-videos/character-mesh@1"
-GENERATOR_VERSION = "0.1.0"
+MESH_SCHEMA = "poligonal-videos/character-mesh@2"
+GENERATOR_VERSION = "0.2.0"
 
 # Pose neutral (A-pose) del rig, en metros, Y arriba, pies en y=0.
 # Debe coincidir con viewer/src/neutral-pose.js y demo.py.
@@ -103,12 +103,13 @@ _HEAD_RINGS = 5  # bandas de latitud de la cabeza (sin contar polos)
 
 @dataclass
 class CharacterMesh:
-    """Malla intermedia `character-mesh@1` lista para consumir en Blender."""
+    """Malla intermedia `character-mesh@2` lista para consumir en Blender."""
 
     vertices: list[tuple[float, float, float]]
     faces: list[tuple[int, int, int]]
     face_material: list[str]
     weights: list[tuple[str, int, float]] = field(default_factory=list)
+    uvs: list[tuple[float, float]] = field(default_factory=list)
     materials: dict[str, str] = field(default_factory=dict)
     joints: dict[str, tuple[float, float, float]] = field(default_factory=dict)
     bones: list[tuple[str, str]] = field(default_factory=list)
@@ -133,22 +134,35 @@ class CharacterMesh:
             "faces": [list(f) for f in self.faces],
             "face_material": self.face_material,
             "materials": self.materials,
+            "uvs": [list(uv) for uv in self.uvs],
             "weights": [[j, i, round(w, 6)] for j, i, w in self.weights],
         }
 
 
 class _MeshBuilder:
-    """Acumula vértices/caras con material y pesos, y solda por rejilla."""
+    """Acumula vértices/caras con material, pesos y UVs, y solda por rejilla."""
 
     def __init__(self) -> None:
         self.verts: list[np.ndarray] = []
         self.faces: list[tuple[int, int, int]] = []
         self.face_material: list[str] = []
         self.weights: list[tuple[str, int, float]] = []
+        self.uvs: list[tuple[float, float]] = []
+        self.vertex_material: list[str | None] = []
 
-    def add_verts(self, pts: list[np.ndarray], joint: str, weight: float = 1.0) -> list[int]:
+    def add_verts(
+        self,
+        pts: list[np.ndarray],
+        joint: str,
+        weight: float = 1.0,
+        uvs: list[tuple[float, float]] | None = None,
+    ) -> list[int]:
         start = len(self.verts)
         self.verts.extend(p.tolist() for p in pts)
+        if uvs is None:
+            uvs = [(0.0, 0.0)] * len(pts)
+        self.uvs.extend(uvs)
+        self.vertex_material.extend([None] * len(pts))
         for i in range(len(pts)):
             self.weights.append((joint, start + i, weight))
         return list(range(start, start + len(pts)))
@@ -157,6 +171,8 @@ class _MeshBuilder:
         for f in faces:
             self.faces.append(f)
             self.face_material.append(material)
+            for v in f:
+                self.vertex_material[v] = material
 
 
 def _orthonormal_basis(d: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -184,13 +200,18 @@ def _tube(
     u, v = _orthonormal_basis(d)
     ring_a: list[np.ndarray] = []
     ring_b: list[np.ndarray] = []
+    uvs_a: list[tuple[float, float]] = []
+    uvs_b: list[tuple[float, float]] = []
     for i in range(sides):
         ang = 2.0 * math.pi * i / sides
         off = u * math.cos(ang) + v * math.sin(ang)
         ring_a.append(a + off * r0)
         ring_b.append(b + off * r1)
-    ia = builder.add_verts(ring_a, joint_a)
-    ib = builder.add_verts(ring_b, joint_b)
+        uu = i / sides
+        uvs_a.append((uu, 0.0))
+        uvs_b.append((uu, 1.0))
+    ia = builder.add_verts(ring_a, joint_a, uvs=uvs_a)
+    ib = builder.add_verts(ring_b, joint_b, uvs=uvs_b)
     faces: list[tuple[int, int, int]] = []
     for i in range(sides):
         j = (i + 1) % sides
@@ -212,7 +233,7 @@ def _sphere(
     poles: list[int] = []
     ring_idxs: list[list[int]] = []
     # Polo superior.
-    top = builder.add_verts([center + np.array([0.0, radius, 0.0])], joint)
+    top = builder.add_verts([center + np.array([0.0, radius, 0.0])], joint, uvs=[(0.5, 1.0)])
     poles.append(top[0])
     # Anillos intermedios.
     for r in range(1, rings):
@@ -220,12 +241,14 @@ def _sphere(
         y = math.cos(lat) * radius
         rr = math.sin(lat) * radius
         ring: list[np.ndarray] = []
+        ring_uvs: list[tuple[float, float]] = []
         for i in range(sides):
             ang = 2.0 * math.pi * i / sides
             ring.append(center + np.array([math.cos(ang) * rr, y, math.sin(ang) * rr]))
-        ring_idxs.append(builder.add_verts(ring, joint))
+            ring_uvs.append((i / sides, 1.0 - r / rings))
+        ring_idxs.append(builder.add_verts(ring, joint, uvs=ring_uvs))
     # Polo inferior.
-    bottom = builder.add_verts([center + np.array([0.0, -radius, 0.0])], joint)
+    bottom = builder.add_verts([center + np.array([0.0, -radius, 0.0])], joint, uvs=[(0.5, 0.0)])
     poles.append(bottom[0])
 
     faces: list[tuple[int, int, int]] = []
@@ -316,12 +339,16 @@ def _skull_mask(builder: _MeshBuilder, head: np.ndarray) -> None:
         y = math.cos(lat) * radius
         rr = math.sin(lat) * radius
         ring: list[np.ndarray] = []
+        ring_uvs: list[tuple[float, float]] = []
         for i in range(sides + 1):
             ang = math.pi * i / sides  # 0..pi en el plano XZ (media esfera frontal)
             ring.append(center + np.array([math.cos(ang) * rr, y, math.sin(ang) * rr]))
-        ring_idxs.append(builder.add_verts(ring, "head"))
+            ring_uvs.append((i / sides, 1.0 - r / _HEAD_RINGS))
+        ring_idxs.append(builder.add_verts(ring, "head", uvs=ring_uvs))
     # Casquete superior (frente de la frente).
-    apex = builder.add_verts([center + np.array([0.0, radius, 0.05])], "head")
+    apex = builder.add_verts(
+        [center + np.array([0.0, radius, 0.05])], "head", uvs=[(0.5, 1.0)]
+    )
     faces: list[tuple[int, int, int]] = []
     for i in range(sides):
         faces.append((apex[0], ring_idxs[0][i], ring_idxs[0][i + 1]))
@@ -371,12 +398,14 @@ def _headpiece(builder: _MeshBuilder, head: np.ndarray, feathers: int) -> None:
         apex = base + np.array([0.0, 0.35, 0.0])
         # Cono de 4 lados.
         ring: list[np.ndarray] = []
+        ring_uvs: list[tuple[float, float]] = []
         u, v = _orthonormal_basis(np.array([0.0, 1.0, 0.0]))
         for k in range(4):
             a = 2.0 * math.pi * k / 4
             ring.append(base + (u * math.cos(a) + v * math.sin(a)) * 0.03)
-        ir = builder.add_verts(ring, "head")
-        ia = builder.add_verts([apex], "head")
+            ring_uvs.append((k / 4, 0.0))
+        ir = builder.add_verts(ring, "head", uvs=ring_uvs)
+        ia = builder.add_verts([apex], "head", uvs=[(0.5, 1.0)])
         faces: list[tuple[int, int, int]] = []
         for k in range(4):
             faces.append((ir[k], ir[(k + 1) % 4], ia[0]))
@@ -394,7 +423,11 @@ def _maxtlatl(builder: _MeshBuilder) -> None:
         right = top + np.array([0.11, 0.0, 0.0])
         lb = bottom + np.array([-0.10, 0.0, 0.0])
         rb = bottom + np.array([0.10, 0.0, 0.0])
-        iv = builder.add_verts([left, right, lb, rb], "pelvis")
+        iv = builder.add_verts(
+            [left, right, lb, rb],
+            "pelvis",
+            uvs=[(0.0, 1.0), (1.0, 1.0), (0.0, 0.0), (1.0, 0.0)],
+        )
         faces = [
             (iv[0], iv[1], iv[3]),
             (iv[0], iv[3], iv[2]),
@@ -411,14 +444,18 @@ def _yoke(builder: _MeshBuilder) -> None:
     sides = 12
     ring: list[np.ndarray] = []
     inner: list[np.ndarray] = []
+    ring_uvs: list[tuple[float, float]] = []
+    inner_uvs: list[tuple[float, float]] = []
     for i in range(sides):
         ang = 2.0 * math.pi * i / sides
         ring.append(center + np.array([math.cos(ang) * radius, 0.0, math.sin(ang) * radius]))
         inner.append(
             center + np.array([math.cos(ang) * inner_radius, 0.0, math.sin(ang) * inner_radius])
         )
-    ir = builder.add_verts(ring, "pelvis")
-    ii = builder.add_verts(inner, "pelvis")
+        ring_uvs.append((i / sides, 0.0))
+        inner_uvs.append((i / sides, 1.0))
+    ir = builder.add_verts(ring, "pelvis", uvs=ring_uvs)
+    ii = builder.add_verts(inner, "pelvis", uvs=inner_uvs)
     faces: list[tuple[int, int, int]] = []
     for i in range(sides):
         j = (i + 1) % sides
@@ -499,12 +536,23 @@ def build_character_mesh(character: Character) -> CharacterMesh:
     # Pies como cajas (punto de apoyo) y manos.
     _hands_feet(builder)
 
+    # Empaquetar UVs en las celdas del atlas de materiales.
+    from . import texture
+
+    materials = _materials(character)
+    cells = texture.material_cells(list(materials))
+    packed_uvs = [
+        texture.pack_uv(cells[m or "skin"], u, v)
+        for m, (u, v) in zip(builder.vertex_material, builder.uvs, strict=True)
+    ]
+
     return CharacterMesh(
         vertices=[(float(v[0]), float(v[1]), float(v[2])) for v in builder.verts],
         faces=builder.faces,
         face_material=builder.face_material,
         weights=builder.weights,
-        materials=_materials(character),
+        uvs=[(float(u), float(v)) for u, v in packed_uvs],
+        materials=materials,
         joints=dict(NEUTRAL_JOINTS),
         bones=[(a, b) for a, b in BONES],
     )
@@ -538,7 +586,14 @@ def _box(
         for sy in (-1.0, 1.0):
             for sz in (-1.0, 1.0):
                 corners.append(center + np.array([sx * hx, sy * hy, sz * hz]))
-    iv = builder.add_verts(corners, joint)
+    iv = builder.add_verts(
+        corners,
+        joint,
+        uvs=[
+            (0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0),  # -z
+            (0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0),  # +z
+        ],
+    )
     quads = [
         (0, 1, 3, 2),  # -z
         (4, 6, 7, 5),  # +z
@@ -555,7 +610,7 @@ def _box(
 
 
 def write_mesh(mesh: CharacterMesh, path: str | Path) -> Path:
-    """Serializa la malla a JSON `character-mesh@1`."""
+    """Serializa la malla a JSON `character-mesh@2`."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     import json

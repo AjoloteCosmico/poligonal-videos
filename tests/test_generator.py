@@ -1,7 +1,8 @@
-"""Pruebas del generador de malla `character-mesh@1` (F1.4).
+"""Pruebas del generador de malla `character-mesh@2` (F1.4/F1.5).
 
 Verifican que una especificación `character@2` produce una malla continua con
-pesos de piel referidos al rig canónico y dentro del presupuesto de triángulos.
+pesos de piel referidos al rig canónico, UVs empaquetadas en el atlas y dentro
+del presupuesto de triángulos.
 """
 
 from __future__ import annotations
@@ -94,3 +95,30 @@ def test_to_dict_roundtrip_shape() -> None:
     assert len(d["faces"]) == mesh.triangle_count
     assert len(d["face_material"]) == mesh.triangle_count
     assert len(d["weights"]) == len(mesh.weights)
+
+
+def test_uvs_present_and_in_range() -> None:
+    mesh = build_character_mesh(_jugador1())
+    assert len(mesh.uvs) == mesh.vertex_count
+    for u, v in mesh.uvs:
+        assert 0.0 <= u <= 1.0
+        assert 0.0 <= v <= 1.0
+
+
+def test_uvs_fall_within_material_cell() -> None:
+    # Cada vértice debe caer dentro de la celda del atlas de su material.
+    from poligonal_videos.texture import material_cells
+
+    mesh = build_character_mesh(_jugador1())
+    cells = material_cells(list(mesh.materials))
+    # Material por vértice (los vértices no se comparten entre piezas).
+    vert_material: list[str | None] = [None] * mesh.vertex_count
+    for face, mat in zip(mesh.faces, mesh.face_material, strict=True):
+        for v in face:
+            vert_material[v] = mat
+    for v, (u, vv) in enumerate(mesh.uvs):
+        mat = vert_material[v]
+        assert mat is not None
+        u0, v0, u1, v1 = cells[mat]
+        assert u0 - 1e-9 <= u <= u1 + 1e-9
+        assert v0 - 1e-9 <= vv <= v1 + 1e-9

@@ -70,7 +70,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--render", action="store_true", help="Renderizar vistas front/side/back como evidencia."
     )
     p_generate.add_argument(
-        "--mesh-only", action="store_true", help="Solo emitir character-mesh@1 (sin Blender)."
+        "--mesh-only", action="store_true", help="Solo emitir character-mesh@2 (sin Blender)."
     )
 
     return parser
@@ -134,6 +134,7 @@ def _cmd_demo(args: argparse.Namespace) -> int:
 def _cmd_generate(args: argparse.Namespace) -> int:
     from .character import Character
     from .generator import build_character_mesh, write_mesh
+    from .texture import save_atlas
 
     character = Character.from_dict(read_json(args.input))
     mesh = build_character_mesh(character)
@@ -141,10 +142,16 @@ def _cmd_generate(args: argparse.Namespace) -> int:
     out_dir = Path(args.output)
     out_dir.mkdir(parents=True, exist_ok=True)
     mesh_path = write_mesh(mesh, out_dir / f"{character.id}.mesh.json")
+
+    seed = (character.generation.params or {}).get("seed", 0)
+    atlas_path = out_dir / f"{character.id}.atlas.png"
+    atlas_size = save_atlas(mesh.materials, atlas_path, seed=seed)
+
     print(
         f"[generate] {character.id}: {mesh.vertex_count} vértices, "
         f"{mesh.triangle_count} triángulos -> {mesh_path}"
     )
+    print(f"[generate] atlas 256×256 -> {atlas_path} ({atlas_size} bytes)")
 
     if args.mesh_only:
         return 0
@@ -153,7 +160,7 @@ def _cmd_generate(args: argparse.Namespace) -> int:
     if blender is None:
         print(
             "[generate] No se encontró Blender; usa --blender <ruta> o instálalo. "
-            "Se emitió solo character-mesh@1.",
+            "Se emitió solo character-mesh@2 y su atlas.",
             file=sys.stderr,
         )
         return EXIT_DEPS_MISSING
@@ -167,6 +174,8 @@ def _cmd_generate(args: argparse.Namespace) -> int:
         "--",
         "--mesh",
         str(mesh_path),
+        "--atlas",
+        str(atlas_path),
         "--out",
         str(out_dir),
         "--id",

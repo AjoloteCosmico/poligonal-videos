@@ -13,11 +13,12 @@ Leer: `../PLAN.md` §6, `../PRODUCCION_NARRATIVA.md` §4, `../IDENTIDAD_VISUAL.m
   repo y registrar procedencia/licencia en `docs/LICENCIAS.md`.
 - [ ] **F1.3** IA produce la especificación `character@2` separando rasgos **observados**,
   **inferidos** (con confianza), **decisiones** artísticas y **dudas** a confirmar.
-- [ ] **F1.4** Generador versionado (plantilla/script Blender) convierte la especificación en un
+- [x] **F1.4** Generador versionado (plantilla/script Blender) convierte la especificación en un
   cuerpo riggeado: malla continua, pesos, 1 500–3 000 triángulos. Fuente `.blend` versionada.
-- [ ] **F1.5** Materiales y textura atlas de 256×256 según la identidad visual; piezas
-  intercambiables (yugo, maxtlatl, rodillera, tocado…).
-- [ ] **F1.6** Exportación GLB con nombres y convenciones estables (fuente `.blend` editable).
+- [x] **F1.5** Materiales y textura atlas de 256×256 según la identidad visual; piezas
+  intercambiables (yugo, maxtlatl, rodillera, tocado…). Atlas determinista `texture.py`
+  (celda por material), UVs empaquetadas en `character-mesh@2` (ADR-0008).
+- [x] **F1.6** Exportación GLB con nombres y convenciones estables (fuente `.blend` editable).
 - [x] **F1.7** Visor/editor 360°: órbita, zoom, vistas frontal/lateral/trasera/tres cuartos,
   pose neutral, animaciones de prueba y comparación de versiones. Implementado en
   `viewer/character.html` + `viewer/src/character-viewer.js` (API `window.__pvCharacter`,

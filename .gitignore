@@ -36,6 +36,7 @@ frames/
 !showcase/**/*.png
 !showcase/**/*.glb
 !assets/**/*.glb
+!assets/**/*.atlas.png
 
 # Entorno y editores
 .env

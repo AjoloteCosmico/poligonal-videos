@@ -5,11 +5,13 @@ intercambio generado a partir de un `character@2`:
 
 - `<id>.blend` — fuente editable de Blender (malla + armature), versionada vía Git LFS.
 - `<id>.glb` — formato de intercambio/ejecución (visor Three.js), versionado vía Git LFS.
+- `<id>.atlas.png` — atlas de textura 256×256 (una celda por material), fuente del color
+  de cada pieza.
 
 Estos archivos se (re)generan con:
 
 ```bash
-python -m poligonal_videos generate examples/character_<id>.json -o out --glb --render
+poligonal-videos generate examples/character_<id>.json -o out --glb --render
 ```
 
 y luego se copian manualmente a `assets/characters/<id>/` antes de versionar. La

@@ -1,13 +1,14 @@
-"""Driver Blender: convierte `character-mesh@1` en malla + armature y exporta.
+"""Driver Blender: convierte `character-mesh@2` en malla + armature y exporta.
 
-Se ejecuta dentro de Blender (headless o con GUI). Lee un JSON `character-mesh@1`
-(producido por `poligonal_videos.generator`), construye la malla con materiales
-planos por cara, crea un armature con los 17 huesos del rig, asigna vertex groups
-(pesos de piel) y guarda el `.blend` editable; opcionalmente exporta GLB.
+Se ejecuta dentro de Blender (headless o con GUI). Lee un JSON `character-mesh@2`
+(producido por `poligonal_videos.generator`), construye la malla con UVs y el
+atlas de textura 256×256 (PNG), crea un armature con los 17 huesos del rig,
+asigna vertex groups (pesos de piel) y guarda el `.blend` editable; opcionalmente
+exporta GLB.
 
 Uso (headless):
     blender --background --python blender/generate_character.py -- \
-        --mesh out/mesh.json --out out/ --id jugador1 [--glb]
+        --mesh out/mesh.json --atlas out/atlas.png --out out/ --id jugador1 [--glb]
 
 No importa `bpy` a nivel de módulo: solo existe dentro de Blender.
 """
@@ -30,7 +31,7 @@ def _hex_to_rgb(hex_color: str) -> tuple[float, float, float, float]:
     return (r, g, b, 1.0)
 
 
-def _new_material(name: str, hex_color: str):
+def _new_material(name: str, hex_color: str, atlas_image=None):
     mat = bpy.data.materials.new(name=name)
     # En Blender 5.x los materiales nuevos ya usan nodos por defecto (no tocar
     # `use_nodes`, deprecado). Se colorea el Principled BSDF base.
@@ -41,13 +42,20 @@ def _new_material(name: str, hex_color: str):
             None,
         )
     if bsdf is not None:
-        bsdf.inputs["Base Color"].default_value = _hex_to_rgb(hex_color)
+        if atlas_image is not None:
+            # Conectar el atlas: Base Color = textura (las UVs ya caen en la celda).
+            tex = mat.node_tree.nodes.new(type="ShaderNodeTexImage")
+            tex.image = atlas_image
+            tex.interpolation = "Closest"
+            mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+        else:
+            bsdf.inputs["Base Color"].default_value = _hex_to_rgb(hex_color)
         bsdf.inputs["Roughness"].default_value = 1.0
     mat.diffuse_color = _hex_to_rgb(hex_color)
     return mat
 
 
-def _build_mesh(data: dict):
+def _build_mesh(data: dict, atlas_image=None):
     """Crea la malla y devuelve (objeto, dict de vertex groups)."""
     mesh = bpy.data.meshes.new(name="character_mesh")
     obj = bpy.data.objects.new("character", mesh)
@@ -61,7 +69,7 @@ def _build_mesh(data: dict):
     # Materiales.
     material_map: dict[str, object] = {}
     for name, hex_color in data["materials"].items():
-        material_map[name] = _new_material(f"mat_{name}", hex_color)
+        material_map[name] = _new_material(f"mat_{name}", hex_color, atlas_image)
     for mat in material_map.values():
         mesh.materials.append(mat)
 
@@ -73,6 +81,17 @@ def _build_mesh(data: dict):
             for i, m in enumerate(mesh.materials)
             if m.name == f"mat_{face_material[poly.index]}"
         )
+
+    # UVs (una coordenada por vértice; sin costuras ni splits).
+    uvs = data.get("uvs")
+    if uvs:
+        uv_layer = mesh.uv_layers.new(name="UVMap")
+        uv_data = uv_layer.data
+        for poly in mesh.polygons:
+            for loop_idx in poly.loop_indices:
+                vert_idx = mesh.loops[loop_idx].vertex_index
+                u, v = uvs[vert_idx]
+                uv_data[loop_idx].uv = (u, v)
 
     # Vertex groups por articulación.
     group_map: dict[str, object] = {}
@@ -177,8 +196,9 @@ def _render_preview(out_dir: Path, render_name: str, views: tuple[str, ...]) -> 
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="Genera .blend/GLB desde character-mesh@1")
-    parser.add_argument("--mesh", required=True, help="JSON character-mesh@1")
+    parser = argparse.ArgumentParser(description="Genera .blend/GLB desde character-mesh@2")
+    parser.add_argument("--mesh", required=True, help="JSON character-mesh@2")
+    parser.add_argument("--atlas", help="PNG atlas 256×256 opcional")
     parser.add_argument("--out", required=True, help="Directorio de salida")
     parser.add_argument("--id", default="character", help="Nombre base de los archivos")
     parser.add_argument("--glb", action="store_true", help="Exportar también GLB")
@@ -187,9 +207,17 @@ def main(argv: list[str]) -> int:
 
     mesh_path = Path(args.mesh).resolve()
     data = json.loads(mesh_path.read_text(encoding="utf-8"))
-    if data.get("schema") != "poligonal-videos/character-mesh@1":
+    if data.get("schema") != "poligonal-videos/character-mesh@2":
         print(f"error: schema no soportado {data.get('schema')!r}", file=sys.stderr)
         return 1
+
+    atlas_image = None
+    atlas_path = None
+    if args.atlas:
+        atlas_path = Path(args.atlas).resolve()
+        if not atlas_path.is_file():
+            print(f"error: atlas no encontrado {atlas_path}", file=sys.stderr)
+            return 1
 
     out_dir = Path(args.out).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -197,7 +225,11 @@ def main(argv: list[str]) -> int:
     # Limpiar escena por defecto.
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
-    obj = _build_mesh(data)
+    # Cargar el atlas después de limpiar (read_factory_settings borra las imágenes).
+    if atlas_path is not None:
+        atlas_image = bpy.data.images.load(str(atlas_path))
+
+    obj = _build_mesh(data, atlas_image)
     _build_armature(data, obj)
 
     blend_path = _save_blend(out_dir, args.id)
