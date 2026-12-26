@@ -265,3 +265,79 @@ Un `character@1` o `scene@1` es válido si:
 
 La validación programática está en `tests/test_schema.py` (para `pose-clip@1` y
 `skeleton-clip@1`); la de los esquemas nuevos se añade en la Fase 2.
+
+
+---
+
+## 8. Contratos para producción narrativa (planeados, no implementados)
+
+Los contratos siguientes son objetivos de diseño. Su mención aquí no significa que ya existan JSON Schemas ni validadores en el código. Antes de implementarlos se deben crear ejemplos, esquemas, pruebas y migraciones.
+
+### character@2 — identidad y especificación de personaje
+
+Evoluciona character@1 sin romper su lectura. Debe describir ID estable y versión; nombre visible independiente del ID; referencias de imágenes autorizadas y procedencia; rasgos observados, inferidos y nivel de confianza; decisiones artísticas; proporciones, silueta, rostro estilizado, cabello, vestuario, accesorios y materiales; parámetros/plantilla de generación y versión del generador Blender; rig, escala, activo GLB y archivo fuente .blend; animaciones compatibles, voz asociada y metadatos de continuidad.
+
+La especificación no almacena vértices ni código ejecutable. Un generador versionado convierte los parámetros y referencias en geometría. Las fotografías no determinan por sí solas las partes no visibles; las inferencias deben poder corregirse.
+
+### asset@1 — activo 3D o multimedia
+
+Registra ID, tipo, ruta relativa, formato, hash, versión, origen, licencia, atribución, herramienta/versión de generación y compatibilidades. Para activos Blender registra el archivo fuente editable y su exportación GLB correspondiente cuando existan.
+
+### motion@1 — biblioteca de animaciones
+
+Registra ID, versión, archivo/clip, rig compatible, duración, FPS, etiquetas (idle, talking, walking, reaction, etc.), origen (Blender, captura, proveedor), licencia y metadatos de retarget. pose-clip@1 y skeleton-clip@1 siguen siendo formatos de captura/retarget, no sustitutos del contrato de biblioteca.
+
+### scene@2 o court@2 — escenario
+
+La evolución debe mantener compatibilidad con scene@1 y describir ID, versión, plantilla, activos GLB, objetos/props, transformaciones, materiales, iluminación, cámaras de referencia, estilo y dependencias. Elegir el nombre/versionado definitivo mediante ADR antes de codificar.
+
+### voice@1 y dialogue@1
+
+voice@1 describe identidad de voz, proveedor, modelo, configuración no secreta, idioma, parámetros expresivos y reglas de caché. Las credenciales nunca se guardan en JSON. dialogue@1 describe líneas, personaje, voz, texto, tiempos, pronunciación y referencia al audio generado.
+
+### camera@1, story@1 y series@1
+
+- camera@1: preset, transformaciones, objetivo, lente/FOV, movimiento y parámetros.
+- story@1: proyecto, formato, elenco, escenario, secuencia de planos, duración, cámaras, acciones, animaciones, diálogos, audio, subtítulos y salida.
+- series@1: continuidad de personajes, voces, estilo, escenarios, intro/outro y convenciones de episodios.
+
+### style@1
+
+Parámetros visuales independientes de la identidad del personaje: geometría, sombreado, texturas, paleta, iluminación, niebla, resolución interna, postproceso y cámara. Debe respetar la dirección de IDENTIDAD_VISUAL.md y permitir variantes deliberadas.
+
+## 9. Ejemplo conceptual de historia
+
+Este ejemplo ilustra la intención del contrato; no es todavía un esquema normativo ni una entrada aceptada por el CLI:
+
+~~~json
+{
+  "schema": "poligonal-videos/story@1",
+  "title": "La felicidad de no trabajar",
+  "format": "9x16",
+  "scene": "oficina_principal",
+  "characters": ["protagonista", "companero"],
+  "shots": [
+    {
+      "camera": "medium_two_shot",
+      "duration_s": 8,
+      "actions": [
+        {
+          "character": "protagonista",
+          "animation": "sitting_talking",
+          "dialogue": "¿Sabes qué es lo mejor de no trabajar?",
+          "voice": "voz_protagonista"
+        },
+        {
+          "character": "companero",
+          "animation": "idle",
+          "dialogue": "¿Qué cosa?",
+          "voice": "voz_companero"
+        }
+      ]
+    }
+  ],
+  "subtitles": {"enabled": true, "burn_in": true}
+}
+~~~
+
+Los IDs del ejemplo son ilustrativos. Los contratos definitivos deben usar IDs estables y referencias resolubles a activos versionados.
