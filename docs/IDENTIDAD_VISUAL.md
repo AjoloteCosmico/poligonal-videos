@@ -6,13 +6,13 @@ este archivo.
 
 ## 1. La idea en una frase
 Un códice que salió a la calle: atletas urbanos mexas con la actitud de una cascarita de barrio,
-dibujados como un videojuego de 2004, siempre hay un toque hip hop, priorizando siempre atavios con rasgos sacados directamente de referencias arqueologicas aprobadas en la carpeta /refs.
+dibujados como un videojuego de 2004, siempre hay un toque hip hop, priorizando siempre atavios con rasgos sacados directamente de referencias arqueologicas aprobadas en la carpeta `ref/`.
 
 ## 2. Tres capas que no se confunden
 | Capa | Qué aporta | Regla |
 | --- | --- | --- |
 | **Historia** | Cancha, equipo, pelota, iconografía | Con fuente; se declara la cultura |
-| **Calle** | Actitud, encuadre, rótulo, color | Es estilización y se nota | caligrafia | hip-hop
+| **Calle** | Actitud, encuadre, rótulo, color | Es estilización y se nota; caligrafía y hip-hop |
 | **Técnica 2004** | Cómo se renderiza | Parametrizada en `style@1` |
 
 ## 3. Base histórica
@@ -28,8 +28,8 @@ dibujados como un videojuego de 2004, siempre hay un toque hip hop, priorizando 
 ## 4. Técnica (look 2004)
 | Parámetro | Valor inicial |
 | --- | --- |
-| Personaje | 1,500–3,000 triángulos, malla continua |
-| Textura | atlas 256×256, pintada a mano, con ojeras y sombras dibujadas |
+| Personaje | cuerpo ≤ 5,000 triángulos (≤ 8,000 con atavíos), malla continua con proporciones humanas realistas |
+| Textura | 512×512, pintada a mano, con ojeras y sombras dibujadas |
 | Sombreado | suave; sombra de contacto redonda y simple |
 | Luz | sol bajo cálido + relleno violeta |
 | Atmósfera | niebla anaranjada, horizonte lavado |
@@ -56,6 +56,8 @@ forma (tocado, patrón), no solo por color.
 
 ## 6. Personajes
 - Cuerpo de atleta real: cadera y muslos fuertes; nada de héroe inflado.
+- Anatomía realista (base MakeHuman); lo estilizado son la textura, el color, los atavíos y la
+  actitud, no las proporciones. Ver `ESQUELETO_PARAMETRIZABLE.md`.
 - Diversidad de edades, complexiones y tonos de piel morena; incluir jugadoras, rotuladas según
   el contexto (hoy juegan; no afirmar cosas del pasado sin fuente).
 - Silueta primero: un rasgo grande por personaje (tocado, peinado, yugo).

@@ -19,7 +19,14 @@ piso · levantarse · saque · celebrar · reclamar · saludo ritual.
 - [ ] **F3.6** Editor de cuadros clave para movimientos sin video (celebrar, gestos).
 - [ ] **F3.7** `motions list --json` y `motions show <id>`.
 - [ ] **F3.8** Galería web del catálogo.
-- [ ] **F3.9** (opcional) Captura MediaPipe → `pose-clip@1` → `skeleton-clip@1` → `motion@1`.
+- [ ] **F3.9** `capture video.mp4` con MediaPipe Pose Landmarker → `pose-clip@2` (incluye
+  coordenadas de mundo). Ver `../ESQUELETO_PARAMETRIZABLE.md` §11.
+- [ ] **F3.10** Retargeting a rotaciones del rig `game_engine` → `motion@1`, con torsión,
+  relleno de huecos, apoyo de pies y saltos. Pruebas con poses conocidas.
+- [ ] **F3.11** Elegir a la persona que golpea cuando hay varias; marcar el contacto.
+
+La captura sigue siendo opcional para producir un video, pero es la vía para los golpes reales.
+Un primer clip (F3.9–F3.10) se prueba durante F1 para validar el esqueleto (compuerta E).
 
 ## Terminada cuando
 - [ ] Hay al menos 12 movimientos que cubren idle, talking, walking, sitting y reacciones.

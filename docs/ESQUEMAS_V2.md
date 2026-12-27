@@ -6,7 +6,7 @@ Unidades: metros, segundos, Y arriba. Todos llevan `schema` e `id`.
 ## style@1 (F1)
 ```json
 { "schema": "poligonal-videos/style@1", "id": "barrio-atardecer",
-  "textureSize": 256, "textureFilter": "linear", "shading": "smooth", "lod": "medium",
+  "textureSize": 512, "textureFilter": "linear", "shading": "smooth", "lod": "medium",
   "outline": 0.0, "internalHeight": 720, "grain": 0.05,
   "fog": { "color": "#e8a070", "near": 25, "far": 90 },
   "grade": { "saturation": 1.1, "contrast": 1.1, "warm": 0.15 } }

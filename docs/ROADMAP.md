@@ -53,6 +53,14 @@ Inventario de la máquina de render (levantado 2026-12-26):
 - [ ] Confirmar licencias de modelos, texturas, animaciones, música y tipografías.
 - [ ] Identificar quién aprueba referencias históricas/culturales cuando el contenido lo requiera.
 
+## Cambio de rumbo en F1
+
+El cuerpo generado por script no sirve. F1 usa MakeHuman/MPFB
+([ESQUELETO_PARAMETRIZABLE.md](ESQUELETO_PARAMETRIZABLE.md), ADR-0009). Siguiente paso: F1.4a.
+
+- [ ] Confirmar que MPFB funciona en Blender 5.3.1.
+- [ ] Encontrar o hacer la malla de baja densidad que conserve los morfos.
+
 ## Bitácora
 
 | Fecha | Quién | Qué |
@@ -66,3 +74,4 @@ Inventario de la máquina de render (levantado 2026-12-26):
 | 2026-12-26 | Copilot | F1.4 generador versionado: `src/poligonal_videos/generator.py` (malla `character-mesh@1` determinista, 1 886 triángulos, 18 grupos de peso), driver Blender `blender/generate_character.py` (malla + armature 17 huesos + `.blend` + GLB + render front/side/back), comando CLI `generate` con resolución automática de Blender. Rasgos obligatorios leídos de `decisions.mandatory_features` (máscara de cráneo, rastas, barba, tocado). 45 pruebas verdes, ruff limpio. Primera rebanada: topología no soldada aún. Evidencia `showcase/F1/jugador1_generated_*.png` y fuentes versionadas en `assets/characters/jugador1/`. |
 | 2026-12-26 | Copilot | `mandatory_features` formalizado en el contrato `character@2` (lista validada contra `{skull_mask, dreadlocks, beard, headpiece}`). Corregida la cámara de render (apuntaba a la espalda; ahora frontal/lateral/trasera + primer plano de cabeza muestran la máscara de cráneo y las rastas). Materiales migrados a nodos Principled BSDF (sin deprecación). 49 pruebas, ruff limpio. Commit `9ec99b9`. |
 | 2026-12-26 | Copilot | F1.5 materiales y atlas de textura: `src/poligonal_videos/texture.py` (atlas 256×256 determinista, celda por material, sombreado "pintado a mano" + grano + contorno, PNG con stdlib). UVs empaquetadas por celda en la malla; esquema `character-mesh@1` → `@2` con ADR-0008. Driver Blender carga el atlas y lo conecta al Principled BSDF. Comando `generate` emite `<id>.atlas.png` junto al mesh. 56 pruebas, ruff limpio. Evidencia `showcase/F1/jugador1_atlas.png` y `jugador1_generated_*.png` actualizadas. |
+| 2026-12-27 | Claude | Revisión de F1: visor sin GLB, armature sin jerarquía, malla de tubos. Plan de cuerpo MPFB y retargeting MediaPipe. Sin cambios de código. |

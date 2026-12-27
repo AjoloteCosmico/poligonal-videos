@@ -12,7 +12,8 @@ Un estudio de producción audiovisual asistido por IA para crear personajes 3D r
 2. docs/PLAN.md: visión, principios y fases.
 3. docs/PRODUCCION_NARRATIVA.md: flujo de personajes, escenarios, historias y producción.
 4. docs/fases/FN-*.md: documentación de la fase en la que se trabaja; verificar que siga alineada con el roadmap vigente.
-5. Según la tarea: docs/IDENTIDAD_VISUAL.md, docs/CAPTURA_MOVIMIENTO.md, docs/ESCENARIOS.md, docs/ESQUEMAS_V2.md, docs/DATA_FORMAT.md y ADR pertinentes.
+5. Para personajes, esqueleto o captura: docs/ESQUELETO_PARAMETRIZABLE.md.
+6. Según la tarea: docs/IDENTIDAD_VISUAL.md, docs/CAPTURA_MOVIMIENTO.md, docs/ESCENARIOS.md, docs/ESQUEMAS_V2.md, docs/DATA_FORMAT.md y ADR pertinentes.
 
 ## Reglas de trabajo
 
